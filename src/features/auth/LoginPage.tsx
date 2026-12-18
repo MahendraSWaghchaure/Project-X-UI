@@ -8,6 +8,7 @@ import { login } from '@/lib/api/auth';
 import { useAuthStore } from '@/lib/authStore';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 import type { Role } from '@/types/auth';
@@ -114,9 +115,8 @@ export function LoginPage() {
                 error={err(errors.email?.message)}
                 {...register('email')}
               />
-              <Input
+              <PasswordInput
                 label={t('login.password')}
-                type="password"
                 autoComplete="current-password"
                 required
                 error={err(errors.password?.message)}

@@ -9,6 +9,7 @@ import { selfRegisterDriver } from '@/lib/api/drivers';
 import { backendErrorMessage } from '@/lib/errorMessage';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Select } from '@/components/ui/Select';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
@@ -87,7 +88,7 @@ export function DriverRegisterPage() {
             <Input label={t('common.firstName')} required error={err(errors.firstName?.message)} {...register('firstName')} />
             <Input label={t('common.lastName')} required error={err(errors.lastName?.message)} {...register('lastName')} />
             <Input label={t('common.email')} type="email" required error={err(errors.email?.message)} {...register('email')} />
-            <Input label={t('common.password')} type="password" required error={err(errors.password?.message)} {...register('password')} />
+            <PasswordInput label={t('common.password')} required error={err(errors.password?.message)} {...register('password')} />
             <Input label={t('common.phone')} required error={err(errors.phone?.message)} {...register('phone')} />
             <Input label={t('driverRegister.licenseNumber')} required error={err(errors.licenseNumber?.message)} {...register('licenseNumber')} />
             <Input label={t('driverRegister.licenseExpiry')} type="date" {...register('licenseExpiry')} />

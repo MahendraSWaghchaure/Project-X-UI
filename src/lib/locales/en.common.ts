@@ -60,6 +60,9 @@ export const enCommon = {
     copy: 'Copy',
     copied: 'Copied',
     rowsEmpty: 'Nothing to show yet.',
+    noResults: 'No matches',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
   },
   enums: {
     role: {

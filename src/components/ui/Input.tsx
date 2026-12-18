@@ -7,6 +7,12 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
   /** Renders a trailing accent-coloured `*` after the label and sets `aria-required`. Purely visual/a11y - does not add HTML `required` validation on its own (forms already validate via Zod). */
   required?: boolean;
+  /**
+   * Generic trailing slot inside the field (e.g. a password show/hide toggle button). Rendered
+   * absolutely positioned over the input's right edge; automatically pads the input so its text
+   * never runs under it.
+   */
+  endAdornment?: ReactNode;
 }
 
 /** Shared control chrome so Input / Select / Textarea look identical. */
@@ -41,36 +47,43 @@ export function FieldLabel({ htmlFor, required, children }: { htmlFor: string; r
   );
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(({ label, error, hint, required, className, id, ...props }, ref) => {
-  const autoId = useId();
-  const inputId = id ?? (label ? label.toLowerCase().replace(/\s+/g, '-') : autoId);
-  const messageId = `${inputId}-msg`;
-  return (
-    <div className="flex flex-col gap-1.5">
-      {label && (
-        <FieldLabel htmlFor={inputId} required={required}>
-          {label}
-        </FieldLabel>
-      )}
-      <input
-        id={inputId}
-        ref={ref}
-        aria-invalid={error ? true : undefined}
-        aria-required={required ? true : undefined}
-        aria-describedby={error || hint ? messageId : undefined}
-        className={cn(FIELD_CLASSES, error && FIELD_ERROR_CLASSES, className)}
-        {...props}
-      />
-      {error ? (
-        <span id={messageId} className="text-xs font-medium text-red-600">
-          {error}
-        </span>
-      ) : hint ? (
-        <span id={messageId} className="text-xs text-slate-500">
-          {hint}
-        </span>
-      ) : null}
-    </div>
-  );
-});
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ label, error, hint, required, endAdornment, className, id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? (label ? label.toLowerCase().replace(/\s+/g, '-') : autoId);
+    const messageId = `${inputId}-msg`;
+    return (
+      <div className="flex flex-col gap-1.5">
+        {label && (
+          <FieldLabel htmlFor={inputId} required={required}>
+            {label}
+          </FieldLabel>
+        )}
+        <div className="relative">
+          <input
+            id={inputId}
+            ref={ref}
+            aria-invalid={error ? true : undefined}
+            aria-required={required ? true : undefined}
+            aria-describedby={error || hint ? messageId : undefined}
+            className={cn(FIELD_CLASSES, 'w-full', endAdornment && 'pr-10', error && FIELD_ERROR_CLASSES, className)}
+            {...props}
+          />
+          {endAdornment && (
+            <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">{endAdornment}</div>
+          )}
+        </div>
+        {error ? (
+          <span id={messageId} className="text-xs font-medium text-red-600">
+            {error}
+          </span>
+        ) : hint ? (
+          <span id={messageId} className="text-xs text-slate-500">
+            {hint}
+          </span>
+        ) : null}
+      </div>
+    );
+  },
+);
 Input.displayName = 'Input';

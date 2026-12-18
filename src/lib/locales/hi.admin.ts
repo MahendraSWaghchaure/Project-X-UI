@@ -41,7 +41,7 @@ export const hiAdmin: Translations<typeof enAdmin> = {
     waiverStatus: { PENDING: 'लंबित', APPROVED: 'स्वीकृत', REJECTED: 'अस्वीकृत' },
     waiverToast: { PENDING: 'माफ़ी अनुरोध लंबित है', APPROVED: 'माफ़ी अनुरोध स्वीकृत', REJECTED: 'माफ़ी अनुरोध अस्वीकृत' },
     reviewFailed: 'माफ़ी अनुरोध की समीक्षा नहीं हो सकी',
-    notePlaceholder: 'समीक्षा टिप्पणी (वैकल्पिक)',
+    notePlaceholder: 'समीक्षा टिप्पणी',
     approve: 'स्वीकृत करें',
     reject: 'अस्वीकार करें',
     reviewNote: 'समीक्षा टिप्पणी: {{note}}',
@@ -81,7 +81,7 @@ export const hiAdmin: Translations<typeof enAdmin> = {
     inviteHint:
       'अभिभावक आमंत्रण स्वीकार करने के बाद अपने बच्चों को स्वयं पंजीकृत करते हैं। SMS/ईमेल भेजना अभी असली क्रेडेंशियल के साथ जुड़ा नहीं है, इसलिए फ़िलहाल बनाया गया लिंक उन्हें सीधे भेजें।',
     parentEmail: 'अभिभावक का ईमेल',
-    parentPhone: 'अभिभावक का फ़ोन (वैकल्पिक)',
+    parentPhone: 'अभिभावक का फ़ोन',
     sendInvite: 'आमंत्रण भेजें',
     inviteLink: 'आमंत्रण लिंक:',
     inviteCreated: 'आमंत्रण बनाया गया',

@@ -23,6 +23,7 @@ import { toast } from '@/lib/toastStore';
 import { backendErrorMessage } from '@/lib/errorMessage';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Textarea } from '@/components/ui/Textarea';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
@@ -119,7 +120,7 @@ function DriverFormModal({ open, onClose, schoolId, driver }: { open: boolean; o
         {!editing && (
           <>
             <Input label={t('common.email')} type="email" required error={err(errors.email?.message)} {...register('email')} />
-            <Input label={t('drivers.tempPassword')} type="password" required error={err(errors.password?.message)} {...register('password')} />
+            <PasswordInput label={t('drivers.tempPassword')} required error={err(errors.password?.message)} {...register('password')} />
           </>
         )}
         <Input label={t('common.phone')} required error={err(errors.phone?.message)} {...register('phone')} />

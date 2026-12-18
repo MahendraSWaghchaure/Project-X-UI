@@ -4,7 +4,7 @@ export const enDriverApp = {
     raiseTitle: 'Raise a grievance',
     raiseHelp: 'Vehicle issue, payment problem, or anything else about your route. It goes straight to your school (or to the Sunju team if you are not attached to a school yet).',
     otherLabel: 'Describe the issue (required for "Other")',
-    linkedTrip: 'Related trip (optional)',
+    linkedTrip: 'Related trip',
     noTrip: 'Not about a particular trip',
     tripOption: 'Trip #{{id}} ({{status}})',
     subject: 'Subject',

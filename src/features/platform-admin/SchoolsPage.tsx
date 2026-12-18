@@ -20,6 +20,7 @@ import { toast } from '@/lib/toastStore';
 import { backendErrorMessage } from '@/lib/errorMessage';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { Badge } from '@/components/ui/Badge';
@@ -99,6 +100,7 @@ function DistrictAssignmentPicker({
       <Select
         label={t('platformSchools.country')}
         required
+        searchable
         value={countryId ?? ''}
         onChange={(e) => {
           const id = e.target.value ? Number(e.target.value) : undefined;
@@ -117,6 +119,7 @@ function DistrictAssignmentPicker({
       <Select
         label={t('platformSchools.state')}
         required
+        searchable
         value={stateId ?? ''}
         disabled={!countryId}
         onChange={(e) => {
@@ -135,6 +138,7 @@ function DistrictAssignmentPicker({
       <Select
         label={t('platformSchools.district')}
         required
+        searchable
         value={districtId ?? ''}
         disabled={!stateId}
         onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}
@@ -259,6 +263,7 @@ function EditSchoolForm({ school, onDone }: { school: School; onDone: () => void
           setValue('longitude', point.longitude);
         }}
         height={220}
+        className="mt-4"
       />
       <div className="flex gap-2 sm:col-span-2">
         <Button type="submit" isLoading={isSubmitting}>
@@ -488,6 +493,7 @@ export function SchoolsPage() {
               setValue('longitude', point.longitude);
             }}
             height={220}
+            className="mt-4"
           />
           <div className="border-t border-slate-100 pt-4 text-sm font-medium text-slate-500 sm:col-span-2">
             {t('platformSchools.firstAdmin')}
@@ -495,9 +501,8 @@ export function SchoolsPage() {
           <Input label={t('platformSchools.adminFirstName')} required error={err(errors.adminFirstName?.message)} {...register('adminFirstName')} />
           <Input label={t('platformSchools.adminLastName')} required error={err(errors.adminLastName?.message)} {...register('adminLastName')} />
           <Input label={t('platformSchools.adminEmail')} type="email" required error={err(errors.adminEmail?.message)} {...register('adminEmail')} />
-          <Input
+          <PasswordInput
             label={t('platformSchools.adminPassword')}
-            type="password"
             required
             error={err(errors.adminPassword?.message)}
             {...register('adminPassword')}

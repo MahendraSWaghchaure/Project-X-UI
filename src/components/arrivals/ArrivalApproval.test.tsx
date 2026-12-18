@@ -52,7 +52,7 @@ describe('ArrivalApprovalDialog', () => {
     const onRespond = vi.fn();
     render(<ArrivalApprovalDialog arrival={arrival} onRespond={onRespond} onClose={vi.fn()} />);
 
-    await userEvent.type(screen.getByLabelText('Add a note (optional)'), '  Child is at home  ');
+    await userEvent.type(screen.getByLabelText('Add a note'), '  Child is at home  ');
     await userEvent.click(screen.getByRole('button', { name: 'This is wrong' }));
 
     expect(onRespond).toHaveBeenCalledWith('DISPUTED', 'Child is at home');
@@ -60,7 +60,7 @@ describe('ArrivalApprovalDialog', () => {
 
   it('keeps focus in the note field when the parent re-renders with a fresh inline onClose', async () => {
     const { rerender } = render(<ArrivalApprovalDialog arrival={arrival} onRespond={vi.fn()} onClose={() => {}} />);
-    const note = screen.getByLabelText('Add a note (optional)');
+    const note = screen.getByLabelText('Add a note');
     await userEvent.click(note);
     await userEvent.type(note, 'Child is');
     rerender(<ArrivalApprovalDialog arrival={arrival} onRespond={vi.fn()} onClose={() => {}} />);

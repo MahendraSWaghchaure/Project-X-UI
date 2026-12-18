@@ -7,7 +7,7 @@ export const hiDriverApp: Translations<typeof enDriverApp> = {
     raiseTitle: 'शिकायत दर्ज करें',
     raiseHelp: 'वाहन की समस्या, भुगतान की दिक्कत, या अपने रूट से जुड़ी कोई भी बात। यह सीधे आपके स्कूल तक जाती है (या Sunju टीम तक, अगर आप अभी किसी स्कूल से जुड़े नहीं हैं)।',
     otherLabel: 'समस्या बताएँ ("अन्य" के लिए ज़रूरी)',
-    linkedTrip: 'संबंधित ट्रिप (वैकल्पिक)',
+    linkedTrip: 'संबंधित ट्रिप',
     noTrip: 'किसी खास ट्रिप के बारे में नहीं',
     tripOption: 'ट्रिप #{{id}} ({{status}})',
     subject: 'विषय',
