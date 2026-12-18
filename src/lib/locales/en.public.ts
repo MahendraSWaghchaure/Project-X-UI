@@ -15,8 +15,6 @@ export const enPublic = {
       company: 'Company',
       getStarted: 'Get started',
       contact: 'Contact',
-      credits:
-        'Photos courtesy of <plato>Plato Terentev</plato> and <sandeep>Sandeep Singh</sandeep> via Pexels; “School bus, Indore” by Bernard Gagnon (<indore>CC BY-SA 3.0</indore>) and “School bus kerala” by Pulari Studio Padapparamba (<kerala>CC BY-SA 4.0</kerala>) via Wikimedia Commons.',
       rights: '© {{year}} Sunju School Bus Service. All rights reserved.',
     },
   },

@@ -12,6 +12,7 @@ export const hiComponents: Translations<typeof enComponents> = {
     openMenu: 'मेनू खोलें',
     trackBusLive: 'बस को लाइव ट्रैक करें',
     trackBus: 'बस ट्रैक करें',
+    accountMenu: 'खाता मेनू',
   },
   geo: {
     country: 'देश',

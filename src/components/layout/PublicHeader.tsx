@@ -1,9 +1,12 @@
+import { useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
+import { useOffCanvasMenu } from './useOffCanvasMenu';
 
 const NAV_LINKS = [
   { labelKey: 'publicNav.home', to: '/' },
@@ -20,12 +23,38 @@ const linkClasses = ({ isActive }: { isActive: boolean }) =>
       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   );
 
+const drawerLinkClasses = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'flex min-h-11 items-center rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors',
+    isActive ? 'bg-primary text-on-primary' : 'text-nav-ink/80 hover:bg-nav-hover hover:text-white',
+  );
+
 export function PublicHeader() {
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const close = () => setMenuOpen(false);
+
+  useOffCanvasMenu(menuOpen, close, panelRef);
+
   return (
     <header className="glass sticky top-0 z-40 border-b border-slate-200">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <Logo size="sm" />
+        {/* Phones: hamburger left, logo centered, nav/actions moved into the off-canvas drawer below. */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label={t('shell.openMenu')}
+          aria-expanded={menuOpen}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+
+        <div className="flex flex-1 justify-center md:flex-none md:justify-start">
+          <Logo size="sm" />
+        </div>
+
         <nav aria-label={t('ui.mainNavigation')} className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClasses}>
@@ -33,24 +62,61 @@ export function PublicHeader() {
             </NavLink>
           ))}
         </nav>
+
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Link to="/driver/register" className="hidden sm:block">
             <Button variant="secondary">{t('publicNav.registerDriver')}</Button>
           </Link>
-          <Link to="/login">
+          <Link to="/login" className="hidden md:block">
             <Button>{t('publicNav.signIn')}</Button>
           </Link>
         </div>
       </div>
-      {/* Phones: the section links live in a scrollable strip under the bar. */}
-      <nav aria-label={t('ui.mainNavigation')} className="flex gap-1 overflow-x-auto border-t border-slate-200/70 px-3 py-1 md:hidden">
-        {NAV_LINKS.map((link) => (
-          <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClasses}>
-            {t(link.labelKey)}
-          </NavLink>
-        ))}
-      </nav>
+
+      {/* Mobile off-canvas drawer: mirrors AppShell's own mobile sidebar (scrim, slide-in-left panel, focus
+          trap + Escape + scroll lock via useOffCanvasMenu, aria-hidden on the rest of the page while open). */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 animate-fade-in bg-scrim backdrop-blur-sm" onClick={close} aria-hidden="true" />
+          <aside
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('ui.mainNavigation')}
+            className="relative flex h-full w-72 max-w-[85vw] animate-slide-in-left flex-col bg-nav-bg text-nav-ink shadow-pop"
+          >
+            <div className="flex items-center justify-between px-5 pb-4 pt-5">
+              <Logo size="sm" tone="light" />
+              <button
+                type="button"
+                onClick={close}
+                aria-label={t('shell.closeMenu')}
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-nav-muted hover:bg-nav-hover hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav aria-label={t('ui.mainNavigation')} className="flex flex-1 flex-col gap-1 px-3 pb-4">
+              {NAV_LINKS.map((link) => (
+                <NavLink key={link.to} to={link.to} end={link.to === '/'} className={drawerLinkClasses} onClick={close}>
+                  {t(link.labelKey)}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="flex flex-col gap-2 border-t border-white/10 px-5 py-4">
+              <Link to="/driver/register" onClick={close}>
+                <Button variant="secondary" className="w-full">
+                  {t('publicNav.registerDriver')}
+                </Button>
+              </Link>
+              <Link to="/login" onClick={close}>
+                <Button className="w-full">{t('publicNav.signIn')}</Button>
+              </Link>
+            </div>
+          </aside>
+        </div>
+      )}
     </header>
   );
 }

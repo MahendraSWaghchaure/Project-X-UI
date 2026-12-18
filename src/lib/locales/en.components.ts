@@ -9,6 +9,7 @@ export const enComponents = {
     openMenu: 'Open menu',
     trackBusLive: 'Track bus live',
     trackBus: 'Track bus',
+    accountMenu: 'Account menu',
   },
   geo: {
     country: 'Country',

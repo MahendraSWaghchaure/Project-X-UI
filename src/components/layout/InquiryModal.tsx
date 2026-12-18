@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { submitInquiry } from '@/lib/api/inquiries';
 import { backendErrorMessage } from '@/lib/errorMessage';
 import { toast } from '@/lib/toastStore';
+import { cn } from '@/lib/cn';
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '@/lib/contact';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -46,8 +47,24 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { name: '', contact: '', message: '' } });
+
+  // Drives the two quick-action buttons below independently of RHF's submit-driven error display: they should
+  // enable the moment every field is actually valid, not only after the user has attempted to submit once.
+  const watchedValues = useWatch({ control });
+  const isFormValid = schema.safeParse(watchedValues).success;
+
+  function callNow() {
+    if (!isFormValid) return;
+    window.location.assign(CONTACT_PHONE_HREF);
+  }
+
+  function emailNow() {
+    if (!isFormValid) return;
+    window.location.assign(CONTACT_EMAIL_HREF);
+  }
 
   function close() {
     if (isSubmitting) return;
@@ -98,15 +115,38 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
       </form>
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t('ui.inquiry.reachUs')}</p>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-          <a href={CONTACT_PHONE_HREF} className="inline-flex min-h-9 items-center gap-2 text-primary-text hover:underline">
+        <p className="mt-1 text-xs text-slate-500">{t('ui.inquiry.reachUsHint')}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={callNow}
+            disabled={!isFormValid}
+            aria-disabled={!isFormValid}
+            className={cn(
+              'inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors',
+              isFormValid
+                ? 'border-slate-300 bg-surface text-primary-text hover:border-primary hover:bg-primary-soft'
+                : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400',
+            )}
+          >
             <Phone className="h-4 w-4" aria-hidden="true" />
             {t('ui.inquiry.call', { phone: CONTACT_PHONE_DISPLAY })}
-          </a>
-          <a href={CONTACT_EMAIL_HREF} className="inline-flex min-h-9 items-center gap-2 text-primary-text hover:underline">
+          </button>
+          <button
+            type="button"
+            onClick={emailNow}
+            disabled={!isFormValid}
+            aria-disabled={!isFormValid}
+            className={cn(
+              'inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors',
+              isFormValid
+                ? 'border-slate-300 bg-surface text-primary-text hover:border-primary hover:bg-primary-soft'
+                : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400',
+            )}
+          >
             <Mail className="h-4 w-4" aria-hidden="true" />
             {t('ui.inquiry.email', { email: CONTACT_EMAIL })}
-          </a>
+          </button>
         </div>
       </div>
     </Modal>

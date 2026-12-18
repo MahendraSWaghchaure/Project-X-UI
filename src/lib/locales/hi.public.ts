@@ -18,8 +18,6 @@ export const hiPublic: Translations<typeof enPublic> = {
       company: 'कंपनी',
       getStarted: 'शुरू करें',
       contact: 'संपर्क',
-      credits:
-        'फ़ोटो सौजन्य: Pexels के माध्यम से <plato>Plato Terentev</plato> और <sandeep>Sandeep Singh</sandeep>; Wikimedia Commons के माध्यम से Bernard Gagnon की “School bus, Indore” (<indore>CC BY-SA 3.0</indore>) और Pulari Studio Padapparamba की “School bus kerala” (<kerala>CC BY-SA 4.0</kerala>)।',
       rights: '© {{year}} Sunju स्कूल बस सेवा। सर्वाधिकार सुरक्षित।',
     },
   },

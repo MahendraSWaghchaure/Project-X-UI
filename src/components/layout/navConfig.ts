@@ -64,6 +64,15 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ],
 };
 
+/** Where the account menu's "Dashboard" item sends each role - always that role's first nav entry above. */
+export const DASHBOARD_PATH_BY_ROLE: Record<Role, string> = {
+  PLATFORM_ADMIN: NAV_BY_ROLE.PLATFORM_ADMIN[0].to,
+  SCHOOL_ADMIN: NAV_BY_ROLE.SCHOOL_ADMIN[0].to,
+  TEACHER: NAV_BY_ROLE.TEACHER[0].to,
+  DRIVER: NAV_BY_ROLE.DRIVER[0].to,
+  PARENT: NAV_BY_ROLE.PARENT[0].to,
+};
+
 /**
  * The sidebar for a role. For teachers, "My Class" only appears for a class teacher and "Exams" only for someone who
  * lectures at least one class (both shown until the server has answered, so the menu does not flicker).

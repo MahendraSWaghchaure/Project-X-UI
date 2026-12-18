@@ -122,6 +122,9 @@ describe('ThemeProvider', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'day');
 
     await act(async () => {
+      screen.getByRole('button', { name: 'Theme' }).click();
+    });
+    await act(async () => {
       screen.getByRole('radio', { name: 'Night' }).click();
     });
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('night');
@@ -154,12 +157,39 @@ describe('ThemeProvider', () => {
         <Probe />
       </ThemeProvider>,
     );
+    act(() => {
+      screen.getByRole('button', { name: 'Theme' }).click();
+    });
     expect(screen.getByRole('radio', { name: 'Night' })).toHaveAttribute('aria-checked', 'true');
     act(() => {
       screen.getByRole('radio', { name: 'Auto' }).click();
     });
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(screen.getByTestId('probe')).toHaveTextContent('auto:day');
+  });
+
+  it('opens on click, closes on Escape, and returns focus to the trigger', async () => {
+    vi.setSystemTime(at(12));
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Theme' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await act(async () => {
+      trigger.focus();
+      trigger.click();
+    });
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument();
+
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('survives localStorage throwing (private windows)', () => {

@@ -36,8 +36,12 @@ export const enUi = {
       messageRequired: 'Please write a short message',
       messageTooLong: 'Please keep the message under 2000 characters',
       reachUs: 'Prefer to talk? Reach us directly',
+      reachUsHint: 'Fill in the form above to unlock calling or emailing us directly.',
       call: 'Call {{phone}}',
       email: 'Email {{email}}',
+    },
+    idle: {
+      timedOut: "You've been signed out after 20 minutes of inactivity.",
     },
   },
 };

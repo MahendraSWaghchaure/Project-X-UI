@@ -4,6 +4,7 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { Toaster } from '@/components/ui/Toaster';
+import { useIdleLogout } from '@/hooks/useIdleLogout';
 
 import { HomePage } from '@/features/public/HomePage';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -134,6 +135,10 @@ function PageLoading() {
 }
 
 export default function App() {
+  // App-wide, not route-scoped: a logged-in user stays logged in while browsing public pages, and the idle
+  // clock has to keep running there too (see useIdleLogout's own comment for why).
+  useIdleLogout();
+
   return (
     <>
       <ScrollToTop />

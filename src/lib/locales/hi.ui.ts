@@ -39,8 +39,12 @@ export const hiUi: Translations<typeof enUi> = {
       messageRequired: 'कृपया एक छोटा संदेश लिखें',
       messageTooLong: 'कृपया संदेश 2000 अक्षरों से कम रखें',
       reachUs: 'बात करना चाहते हैं? सीधे संपर्क करें',
+      reachUsHint: 'सीधे कॉल या ईमेल करने के लिए ऊपर दिया गया फ़ॉर्म पूरा भरें।',
       call: '{{phone}} पर कॉल करें',
       email: '{{email}} पर ईमेल करें',
+    },
+    idle: {
+      timedOut: '20 मिनट तक कोई गतिविधि न होने पर आपको साइन आउट कर दिया गया है।',
     },
   },
 };

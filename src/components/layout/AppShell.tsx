@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useAuthStore } from '@/lib/authStore';
 import { cn } from '@/lib/cn';
 import { BrandMark, Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Select } from '@/components/ui/Select';
 import { ParentArrivalApproval } from '@/components/arrivals/ParentArrivalApproval';
+import { AccountMenu } from './AccountMenu';
+import { useOffCanvasMenu } from './useOffCanvasMenu';
 
 function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
@@ -45,7 +47,7 @@ function clockFormats(language: string | undefined) {
 }
 
 export function AppShell() {
-  const { role, email, clearSession } = useAuthStore();
+  const { role, email } = useAuthStore();
   const { t, i18n } = useTranslation();
   const clock = clockFormats(i18n.resolvedLanguage);
   const navigate = useNavigate();
@@ -53,24 +55,13 @@ export function AppShell() {
   const now = useClock();
   const navItems = useNavItems(role);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobilePanelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setMobileNavOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!mobileNavOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileNavOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [mobileNavOpen]);
+  useOffCanvasMenu(mobileNavOpen, () => setMobileNavOpen(false), mobilePanelRef);
 
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
@@ -169,7 +160,13 @@ export function AppShell() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-scrim backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
-          <aside className="relative flex h-full w-72 max-w-[85vw] animate-slide-in-left flex-col bg-nav-bg text-nav-ink shadow-pop">
+          <aside
+            ref={mobilePanelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('ui.sidebar')}
+            className="relative flex h-full w-72 max-w-[85vw] animate-slide-in-left flex-col bg-nav-bg text-nav-ink shadow-pop"
+          >
             <div className="flex items-center justify-between px-5 pb-4 pt-5">
               <Logo size="sm" tone="light" />
               <button
@@ -185,7 +182,7 @@ export function AppShell() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col" aria-hidden={mobileNavOpen || undefined}>
         <header className="glass sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
@@ -223,18 +220,7 @@ export function AppShell() {
             )}
             <ThemeToggle />
             <LanguageSwitcher />
-            {email && <span className="hidden max-w-[14rem] truncate text-sm text-slate-600 xl:inline">{email}</span>}
-            <button
-              onClick={() => {
-                clearSession();
-                window.location.assign('/login');
-              }}
-              aria-label={t('common.signOut')}
-              className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:px-3"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('common.signOut')}</span>
-            </button>
+            <AccountMenu />
           </div>
         </header>
         <main id="main" className="mx-auto w-full max-w-[88rem] flex-1 p-4 sm:p-6 lg:p-8">

@@ -22,36 +22,40 @@ describe('PublicFooter contact + inquiry modal', () => {
     useToastStore.setState({ toasts: [] });
   });
 
-  it('shows the real phone and email as buttons', () => {
+  it('shows icon-only contact buttons with no raw phone/email text or tel:/mailto: href', () => {
     renderFooter();
-    expect(screen.getByRole('button', { name: /8329826990/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /ejrsmse@gmail\.com/ })).toBeInTheDocument();
+    const callButton = screen.getByRole('button', { name: /call us/i });
+    const emailButton = screen.getByRole('button', { name: /email us/i });
+    expect(callButton).toBeInTheDocument();
+    expect(emailButton).toBeInTheDocument();
+    expect(callButton).not.toHaveAttribute('href');
+    expect(emailButton).not.toHaveAttribute('href');
+    expect(screen.queryByText('8329826990')).not.toBeInTheDocument();
+    expect(screen.queryByText('ejrsmse@gmail.com')).not.toBeInTheDocument();
   });
 
-  it('opens the inquiry modal (with tel: and mailto: fallbacks) from the phone button', async () => {
+  it('opens the inquiry modal from the phone button', async () => {
     renderFooter();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /8329826990/ }));
+    await userEvent.click(screen.getByRole('button', { name: /call us/i }));
 
     const dialog = screen.getByRole('dialog', { name: 'Send us an inquiry' });
     expect(within(dialog).getByLabelText('Your name')).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Phone or email')).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Message')).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: /call/i })).toHaveAttribute('href', 'tel:+918329826990');
-    expect(within(dialog).getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:ejrsmse@gmail.com');
   });
 
   it('opens the same modal from the email button', async () => {
     renderFooter();
-    await userEvent.click(screen.getByRole('button', { name: /ejrsmse@gmail\.com/ }));
+    await userEvent.click(screen.getByRole('button', { name: /email us/i }));
     expect(screen.getByRole('dialog', { name: 'Send us an inquiry' })).toBeInTheDocument();
   });
 
   it('validates, submits {name, contact, message}, toasts success and closes', async () => {
     submitInquiry.mockResolvedValue(undefined);
     renderFooter();
-    await userEvent.click(screen.getByRole('button', { name: /8329826990/ }));
+    await userEvent.click(screen.getByRole('button', { name: /call us/i }));
     const dialog = screen.getByRole('dialog');
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Send inquiry' }));
@@ -82,7 +86,7 @@ describe('PublicFooter contact + inquiry modal', () => {
   it('keeps the modal open and toasts an error when the request fails', async () => {
     submitInquiry.mockRejectedValue(new Error('boom'));
     renderFooter();
-    await userEvent.click(screen.getByRole('button', { name: /8329826990/ }));
+    await userEvent.click(screen.getByRole('button', { name: /call us/i }));
     const dialog = screen.getByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Your name'), 'Asha');
     await userEvent.type(within(dialog).getByLabelText('Phone or email'), 'asha@example.com');
