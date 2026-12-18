@@ -38,7 +38,7 @@ export const enAdmin = {
     waiverStatus: { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' },
     waiverToast: { PENDING: 'Waiver pending', APPROVED: 'Waiver approved', REJECTED: 'Waiver rejected' },
     reviewFailed: 'Could not review waiver',
-    notePlaceholder: 'Review note (optional)',
+    notePlaceholder: 'Review note',
     approve: 'Approve',
     reject: 'Reject',
     reviewNote: 'Review note: {{note}}',
@@ -78,7 +78,7 @@ export const enAdmin = {
     inviteHint:
       "Parents register their own children once they accept their invite. SMS/email delivery isn't wired up with real credentials yet, so share the generated link with them directly for now.",
     parentEmail: 'Parent email',
-    parentPhone: 'Parent phone (optional)',
+    parentPhone: 'Parent phone',
     sendInvite: 'Send invite',
     inviteLink: 'Invite link:',
     inviteCreated: 'Invite created',

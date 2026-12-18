@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { homeIcon } from '@/lib/leafletIcons';
+import { cn } from '@/lib/cn';
 
 interface LocationPickerProps {
   latitude?: number | null;
@@ -15,6 +16,12 @@ interface LocationPickerProps {
    * (or the same lat/lng again) to re-trigger the fly; `null`/`undefined` does nothing.
    */
   flyTo?: { latitude: number; longitude: number } | null;
+  /**
+   * Extra classes merged onto the outer wrapper (kept alongside the always-present `sm:col-span-2`).
+   * Used to add breathing room above the map when it follows fields whose own dropdown panel can open
+   * over it (e.g. the cascading country/state/district selects on school onboarding).
+   */
+  className?: string;
 }
 
 const INDIA_CENTER: [number, number] = [20.5937, 78.9629];
@@ -43,13 +50,13 @@ function FlyToTarget({ target }: { target: { latitude: number; longitude: number
 }
 
 /** Click-to-drop-a-pin location input, used anywhere a lat/lng pair used to be typed by hand. */
-export function LocationPicker({ latitude, longitude, onChange, label, height = 280, flyTo }: LocationPickerProps) {
+export function LocationPicker({ latitude, longitude, onChange, label, height = 280, flyTo, className }: LocationPickerProps) {
   const { t } = useTranslation();
   const hasValue = latitude != null && longitude != null;
   const center: [number, number] = hasValue ? [latitude, longitude] : INDIA_CENTER;
 
   return (
-    <div className="flex flex-col gap-1 sm:col-span-2">
+    <div className={cn('flex flex-col gap-1 sm:col-span-2', className)}>
       <label className="text-sm font-medium text-slate-700">{label ?? t('geo.location')}</label>
       <div className="overflow-hidden rounded-md border border-slate-300" style={{ height }}>
         <MapContainer center={center} zoom={hasValue ? 15 : 5} className="h-full w-full">

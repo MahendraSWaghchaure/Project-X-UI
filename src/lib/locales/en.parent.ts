@@ -102,7 +102,7 @@ export const enParent = {
     yourGrievances: 'Your grievances',
     empty: 'No grievances raised yet.',
     schoolResponse: "School's response",
-    whichDriver: 'Which driver (optional)',
+    whichDriver: 'Which driver',
     anyDriver: 'Not sure / any driver on the route',
     driverOption: '{{name}} — {{vehicleNo}}',
   },

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { resetPassword } from '@/lib/api/auth';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
@@ -53,16 +53,14 @@ export function ResetPasswordPage() {
         </CardHeader>
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-            <Input
+            <PasswordInput
               label={t('auth.newPassword')}
-              type="password"
               required
               error={err(errors.newPassword?.message)}
               {...register('newPassword')}
             />
-            <Input
+            <PasswordInput
               label={t('auth.confirmPassword')}
-              type="password"
               required
               error={err(errors.confirmPassword?.message)}
               {...register('confirmPassword')}

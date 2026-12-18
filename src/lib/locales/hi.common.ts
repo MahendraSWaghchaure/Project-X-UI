@@ -63,6 +63,9 @@ export const hiCommon: Translations<typeof enCommon> = {
     copy: 'कॉपी करें',
     copied: 'कॉपी हो गया',
     rowsEmpty: 'अभी दिखाने के लिए कुछ नहीं है।',
+    noResults: 'कोई मेल नहीं मिला',
+    showPassword: 'पासवर्ड दिखाएँ',
+    hidePassword: 'पासवर्ड छिपाएँ',
   },
   enums: {
     role: {

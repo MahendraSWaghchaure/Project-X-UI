@@ -105,7 +105,7 @@ export const hiParent: Translations<typeof enParent> = {
     yourGrievances: 'आपकी शिकायतें',
     empty: 'अभी तक कोई शिकायत दर्ज नहीं की गई।',
     schoolResponse: 'स्कूल का जवाब',
-    whichDriver: 'कौन सा ड्राइवर (वैकल्पिक)',
+    whichDriver: 'कौन सा ड्राइवर',
     anyDriver: 'निश्चित नहीं / रूट पर कोई भी ड्राइवर',
     driverOption: '{{name}} — {{vehicleNo}}',
   },
