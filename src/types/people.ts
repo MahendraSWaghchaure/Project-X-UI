@@ -43,6 +43,8 @@ export interface Parent {
   phone: string | null;
   address: string | null;
   homeLocation: GeoPoint | null;
+  hasPhoto: boolean;
+  photoUpdatedAt: string | null;
 }
 
 export type ChildStatus = 'ACTIVE' | 'INACTIVE';
@@ -64,4 +66,6 @@ export interface Child {
   emergencyContactPhone: string | null;
   allergies: string | null;
   status: ChildStatus;
+  hasPhoto: boolean;
+  photoUpdatedAt: string | null;
 }

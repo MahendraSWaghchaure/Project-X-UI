@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Phone, Mail } from 'lucide-react';
-import { completeMyParentProfile, getMyParentProfile } from '@/lib/api/parents';
+import { completeMyParentProfile, getMyParentProfile, getMyPhotoBlob, removeMyPhoto, uploadMyPhoto } from '@/lib/api/parents';
 import { toast } from '@/lib/toastStore';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { LocationPicker } from '@/components/ui/LocationPicker';
 import { SkeletonTable } from '@/components/ui/Skeleton';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { phoneSchema } from '@/lib/validation';
 import { cn } from '@/lib/cn';
 
@@ -30,6 +31,7 @@ type FormValues = z.infer<typeof schema>;
 export function ParentProfilePage() {
   const { t } = useTranslation();
   const err = (m?: string) => (m ? t(m) : undefined);
+  const queryClient = useQueryClient();
   const { data: profile, isLoading } = useQuery({ queryKey: ['my-parent-profile'], queryFn: getMyParentProfile });
   const {
     register,
@@ -91,12 +93,22 @@ export function ParentProfilePage() {
           {/* Identity snapshot - read-only, mirrors what's already fetched (no new data). */}
           <Card className="lg:sticky lg:top-6 lg:col-span-1">
             <CardBody className="flex flex-col items-center gap-3 py-6 text-center">
-              <div
-                aria-hidden="true"
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-xl font-bold text-primary-text"
-              >
-                {initials}
-              </div>
+              <AvatarUpload
+                size={64}
+                hasPhoto={!!profile?.hasPhoto}
+                photoVersion={profile?.photoUpdatedAt}
+                initials={initials}
+                alt={displayName || t('parentProfile.title')}
+                fetchPhoto={getMyPhotoBlob}
+                onUpload={async (file) => {
+                  await uploadMyPhoto(file);
+                  await queryClient.invalidateQueries({ queryKey: ['my-parent-profile'] });
+                }}
+                onRemove={async () => {
+                  await removeMyPhoto();
+                  await queryClient.invalidateQueries({ queryKey: ['my-parent-profile'] });
+                }}
+              />
               <div>
                 <p className="text-base font-semibold text-slate-900">{displayName || t('parentProfile.title')}</p>
                 {profile?.accountStatus && (

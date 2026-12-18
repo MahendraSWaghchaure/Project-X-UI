@@ -35,4 +35,14 @@ export const hiComponents: Translations<typeof enComponents> = {
     pinned: '{{lat}}, {{lng}} पर पिन किया गया - बदलने के लिए क्लिक करें।',
     clickToPin: 'पिन लगाने के लिए नक्शे पर क्लिक करें।',
   },
+  photoUpload: {
+    addPhoto: 'फ़ोटो जोड़ें',
+    changePhoto: 'फ़ोटो बदलें',
+    removePhoto: 'फ़ोटो हटाएँ',
+    invalidType: 'केवल JPEG, PNG, या WebP इमेज की अनुमति है',
+    tooLarge: 'फ़ोटो 3MB या उससे छोटी होनी चाहिए',
+    uploadFailed: 'फ़ोटो अपलोड नहीं हो सकी',
+    removeFailed: 'फ़ोटो हटाई नहीं जा सकी',
+    loadFailed: 'फ़ोटो लोड नहीं हो सकी',
+  },
 };

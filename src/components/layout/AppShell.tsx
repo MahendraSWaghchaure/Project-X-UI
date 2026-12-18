@@ -156,9 +156,15 @@ export function AppShell() {
         </div>
       </aside>
 
-      {/* Mobile sidebar: off-canvas drawer below lg, toggled from the header hamburger. */}
+      {/* Mobile sidebar: off-canvas drawer below lg, toggled from the header hamburger.
+          z-[1100]: Leaflet's own panes/controls climb up to z-index 1000 (its zoom controls),
+          and since `.leaflet-container` doesn't itself establish a new stacking context (it's
+          `position: relative` with `z-index: auto`), those internal z-indices compare directly
+          against any other positioned element on the page - a live map (e.g. TrackBusPage,
+          VehicleLiveMapModal) rendered in <main> would otherwise show through on top of this
+          drawer at the old z-50. Same fix family as Select.tsx's listbox panel vs LocationPicker. */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-[1100] lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-scrim backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
           <aside
             ref={mobilePanelRef}

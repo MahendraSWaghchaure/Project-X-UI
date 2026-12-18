@@ -12,6 +12,9 @@ import {
   clearChildAbsence,
   getAttendanceHistory,
   getMyChildQrToken,
+  getMyChildPhotoBlob,
+  removeMyChildPhoto,
+  uploadMyChildPhoto,
   inviteGuardian,
   type UpdateChildRequest,
 } from '@/lib/api/children';
@@ -24,6 +27,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import type { Child } from '@/types/people';
 import { SkeletonTable } from '@/components/ui/Skeleton';
 import { optionalPhoneSchema } from '@/lib/validation';
@@ -34,6 +38,7 @@ import { SafeArrivalStepper } from '@/components/arrivals/SafeArrivalStepper';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { formatTime } from '@/lib/dates';
 import type { Arrival } from '@/types/attendance';
+import { BOARDING_QR_OPTIONS } from '@/lib/boardingQr';
 
 const schema = z.object({
   firstName: z.string().min(1, 'validation.required'),
@@ -154,6 +159,14 @@ function EditChildRow({ child, onDone }: { child: Child; onDone: () => void }) {
   );
 }
 
+function childInitials(child: Child): string {
+  return [child.firstName, child.lastName]
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || '?';
+}
+
 function tomorrow(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -173,7 +186,7 @@ function ChildQrPanel({ childId }: { childId: number }) {
 
   useEffect(() => {
     if (token) {
-      QRCode.toDataURL(token, { width: 220 }).then(setDataUrl).catch(() => setDataUrl(null));
+      QRCode.toDataURL(token, BOARDING_QR_OPTIONS).then(setDataUrl).catch(() => setDataUrl(null));
     }
   }, [token]);
 
@@ -181,7 +194,11 @@ function ChildQrPanel({ childId }: { childId: number }) {
     <div className="flex flex-col items-center gap-2 rounded-md border border-slate-200 p-3">
       <p className="text-sm text-slate-600">{t('parentChildren.qrHint')}</p>
       {dataUrl ? (
-        <img src={dataUrl} alt={t('parentChildren.qrAlt')} width={220} height={220} />
+        // No fixed width/height attributes: the PNG's own pixel size already follows from an
+        // integer `scale` (see BOARDING_QR_OPTIONS) - forcing a different displayed size here would
+        // make the browser stretch/shrink it again, reintroducing exactly the kind of resampling
+        // distortion the generation fix below avoids. `h-auto w-56` just caps it for layout.
+        <img src={dataUrl} alt={t('parentChildren.qrAlt')} className="h-auto w-56" />
       ) : (
         <p className="text-sm text-slate-400">{t('parentChildren.generating')}</p>
       )}
@@ -381,6 +398,15 @@ export function ParentChildrenPage() {
     onError: (error) => toast.error(backendErrorMessage(error, t('parentChildren.addFailed'))),
   });
 
+  const handleChildPhotoUpload = async (childId: number, file: File) => {
+    await uploadMyChildPhoto(childId, file);
+    await queryClient.invalidateQueries({ queryKey: ['my-children'] });
+  };
+  const handleChildPhotoRemove = async (childId: number) => {
+    await removeMyChildPhoto(childId);
+    await queryClient.invalidateQueries({ queryKey: ['my-children'] });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -450,21 +476,33 @@ export function ParentChildrenPage() {
               ) : (
                 <li key={child.id} className="flex flex-col gap-2 py-3">
                   <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="font-medium text-slate-900">
-                        {child.firstName} {child.lastName}
-                      </p>
-                      <p className="text-sm text-slate-500">
-                        {child.classSection ? `${child.classSection} · ` : ''}
-                        {child.routeId ? t('parentChildren.assignedRoute', { id: child.routeId }) : t('parentChildren.notAssigned')}
-                      </p>
-                      {(child.bloodType || child.allergies) && (
-                        <p className="mt-1 text-xs text-slate-400">
-                          {child.bloodType ? t('parentChildren.bloodTypeLine', { type: child.bloodType }) : ''}
-                          {child.bloodType && child.allergies ? ' · ' : ''}
-                          {child.allergies ?? ''}
+                    <div className="flex items-center gap-3">
+                      <AvatarUpload
+                        size={48}
+                        hasPhoto={child.hasPhoto}
+                        photoVersion={child.photoUpdatedAt}
+                        initials={childInitials(child)}
+                        alt={`${child.firstName} ${child.lastName}`}
+                        fetchPhoto={() => getMyChildPhotoBlob(child.id)}
+                        onUpload={(file) => handleChildPhotoUpload(child.id, file)}
+                        onRemove={() => handleChildPhotoRemove(child.id)}
+                      />
+                      <div>
+                        <p className="font-medium text-slate-900">
+                          {child.firstName} {child.lastName}
                         </p>
-                      )}
+                        <p className="text-sm text-slate-500">
+                          {child.classSection ? `${child.classSection} · ` : ''}
+                          {child.routeId ? t('parentChildren.assignedRoute', { id: child.routeId }) : t('parentChildren.notAssigned')}
+                        </p>
+                        {(child.bloodType || child.allergies) && (
+                          <p className="mt-1 text-xs text-slate-400">
+                            {child.bloodType ? t('parentChildren.bloodTypeLine', { type: child.bloodType }) : ''}
+                            {child.bloodType && child.allergies ? ' · ' : ''}
+                            {child.allergies ?? ''}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge tone={child.insurancePolicyId ? 'info' : 'neutral'}>

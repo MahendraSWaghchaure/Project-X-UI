@@ -75,9 +75,12 @@ export function PublicHeader() {
       </div>
 
       {/* Mobile off-canvas drawer: mirrors AppShell's own mobile sidebar (scrim, slide-in-left panel, focus
-          trap + Escape + scroll lock via useOffCanvasMenu, aria-hidden on the rest of the page while open). */}
+          trap + Escape + scroll lock via useOffCanvasMenu, aria-hidden on the rest of the page while open).
+          z-[1100] (not z-50): Leaflet's panes/controls climb up to z-index 1000 and aren't contained by
+          `.leaflet-container` (no stacking context of its own), so they'd otherwise render over this
+          drawer on any page that mounts a live map under this header - see AppShell.tsx's identical fix. */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-[1100] md:hidden">
           <div className="absolute inset-0 animate-fade-in bg-scrim backdrop-blur-sm" onClick={close} aria-hidden="true" />
           <aside
             ref={panelRef}

@@ -32,4 +32,14 @@ export const enComponents = {
     pinned: 'Pinned at {{lat}}, {{lng}} — click to move it.',
     clickToPin: 'Click the map to drop a pin.',
   },
+  photoUpload: {
+    addPhoto: 'Add photo',
+    changePhoto: 'Change photo',
+    removePhoto: 'Remove photo',
+    invalidType: 'Only JPEG, PNG, or WebP images are allowed',
+    tooLarge: 'Photo must be 3MB or smaller',
+    uploadFailed: 'Could not upload photo',
+    removeFailed: 'Could not remove photo',
+    loadFailed: 'Could not load photo',
+  },
 };

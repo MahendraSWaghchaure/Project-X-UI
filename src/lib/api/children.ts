@@ -82,6 +82,25 @@ export function getMyChildQrToken(childId: number): Promise<string> {
   return apiClient.get<ApiResponse<string>>(`/parents/me/children/${childId}/qr-token`).then(unwrap);
 }
 
+/** Matches backend's `ChildController#uploadMyChildPhoto` - multipart field name must be `file`. */
+export function uploadMyChildPhoto(childId: number, file: File): Promise<Child> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.post<ApiResponse<Child>>(`/parents/me/children/${childId}/photo`, formData).then(unwrap);
+}
+
+export function removeMyChildPhoto(childId: number): Promise<Child> {
+  return apiClient.delete<ApiResponse<Child>>(`/parents/me/children/${childId}/photo`).then(unwrap);
+}
+
+/**
+ * Raw photo bytes as a Blob, fetched through the authenticated axios client (never a bare
+ * `<img src>` URL) - see `getMyPhotoBlob` in `lib/api/parents.ts` for why.
+ */
+export function getMyChildPhotoBlob(childId: number): Promise<Blob> {
+  return apiClient.get<Blob>(`/parents/me/children/${childId}/photo`, { responseType: 'blob' }).then((res) => res.data);
+}
+
 /** Any existing guardian can invite another - unlimited, not capped at two. */
 export function inviteGuardian(childId: number, email: string, phone?: string) {
   return apiClient

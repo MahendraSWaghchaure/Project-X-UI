@@ -38,3 +38,23 @@ export interface CompleteParentProfileRequest {
 export function completeMyParentProfile(request: CompleteParentProfileRequest): Promise<Parent> {
   return apiClient.patch<ApiResponse<Parent>>('/parents/me', request).then(unwrap);
 }
+
+/** Matches backend's `ParentController#uploadMyPhoto` - multipart field name must be `file`. */
+export function uploadMyPhoto(file: File): Promise<Parent> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.post<ApiResponse<Parent>>('/parents/me/photo', formData).then(unwrap);
+}
+
+export function removeMyPhoto(): Promise<Parent> {
+  return apiClient.delete<ApiResponse<Parent>>('/parents/me/photo').then(unwrap);
+}
+
+/**
+ * Raw photo bytes as a Blob, fetched through the authenticated axios client (never a bare
+ * `<img src>` URL, since the endpoint requires the same Bearer token as every other request) -
+ * the caller turns this into an object URL and revokes it when done.
+ */
+export function getMyPhotoBlob(): Promise<Blob> {
+  return apiClient.get<Blob>('/parents/me/photo', { responseType: 'blob' }).then((res) => res.data);
+}
