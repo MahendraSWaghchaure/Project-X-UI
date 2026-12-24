@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Link2, MessageSquare, Pencil } from 'lucide-react';
 import {
   createComment,
-  getAttendanceSheet,
   getStudent,
+  getStudentAttendanceHistory,
   listClassrooms,
   linkStudentToChild,
   listComments,
@@ -26,15 +26,14 @@ import { Modal } from '@/components/ui/Modal';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton, SkeletonText } from '@/components/ui/Skeleton';
-import { StatusChip, type StatusTone } from '@/components/ui/StatusChip';
+import { StatusChip } from '@/components/ui/StatusChip';
 import { StudentFormModal } from './components/StudentFormModal';
 import { SubscriptionBadge } from './components/SubscriptionBadge';
 import { AssessmentsPanel } from './components/AssessmentsPanel';
+import { AttendanceHistoryView } from '@/components/attendance/AttendanceHistoryView';
 import { ConsentChip, SendConsentButton } from './components/ConsentControls';
-import type { AttendanceStatus, Student } from '@/types/attendance';
+import type { Student } from '@/types/attendance';
 
-const HISTORY_DAYS = 7;
-const STATUS_TONE: Record<AttendanceStatus, StatusTone> = { PRESENT: 'safe', LATE: 'pending', ABSENT: 'alert' };
 
 
 function ProfileField({ label, children }: { label: string; children: React.ReactNode }) {
@@ -46,42 +45,40 @@ function ProfileField({ label, children }: { label: string; children: React.Reac
   );
 }
 
-function AttendanceHistory({ schoolId, studentId, classroomId }: { schoolId: number; studentId: number; classroomId: number }) {
+const HISTORY_RANGES = [30, 90, 365] as const;
+
+/** Day-by-day attendance from the per-student history endpoint (one request, not one per day). */
+function AttendanceHistory({ schoolId, studentId }: { schoolId: number; studentId: number }) {
   const { t } = useTranslation();
-  const days = Array.from({ length: HISTORY_DAYS }, (_, i) => daysAgoIst(i));
-  const results = useQueries({
-    queries: days.map((d) => ({
-      queryKey: ['attendance-sheet', schoolId, d, classroomId],
-      queryFn: () => getAttendanceSheet(schoolId, d, classroomId),
-      staleTime: 60_000,
-    })),
+  const [days, setDays] = useState<(typeof HISTORY_RANGES)[number]>(30);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['student-attendance-history', schoolId, studentId, days],
+    queryFn: () => getStudentAttendanceHistory(schoolId, studentId, daysAgoIst(days - 1)),
   });
 
   return (
-    <ul className="grid grid-cols-7 gap-2 text-center" aria-label={t('student.attendanceHistory')}>
-      {days.map((d, i) => {
-        const result = results[i];
-        const row = result.data?.find((r) => r.studentId === studentId);
-        const date = new Date(`${d}T00:00:00`);
-        return (
-          <li key={d} className="flex flex-col items-center gap-1">
-            <span className="text-[11px] font-medium text-slate-500">
-              {date.toLocaleDateString([], { weekday: 'short' })}
-              <span className="block text-slate-400">{date.getDate()}</span>
-            </span>
-            {result.isLoading ? (
-              <Skeleton className="h-6 w-full" />
-            ) : row?.status ? (
-              <StatusChip tone={STATUS_TONE[row.status]} size="sm">
-                {t(`sheet.statusShort.${row.status}`)}
-              </StatusChip>
-            ) : (
-              <span className="text-xs text-slate-400">{t('student.notMarked')}</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-4">
+      <div role="group" aria-label={t('schoolRecord.range')} className="flex w-fit gap-1 rounded-lg bg-slate-100 p-1">
+        {HISTORY_RANGES.map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={days === d}
+            onClick={() => setDays(d)}
+            className={
+              days === d
+                ? 'min-h-8 rounded-md bg-surface px-3 text-xs font-semibold text-ink shadow-sm'
+                : 'min-h-8 rounded-md px-3 text-xs font-semibold text-slate-500 hover:text-slate-800'
+            }
+          >
+            {t('schoolRecord.lastDays', { count: d })}
+          </button>
+        ))}
+      </div>
+      {isLoading && <Skeleton className="h-16 w-full" />}
+      {isError && <p className="text-sm text-alert-700">{t('attendanceHistory.loadFailed')}</p>}
+      {data && <AttendanceHistoryView history={data} />}
+    </div>
   );
 }
 
@@ -233,8 +230,9 @@ export function StudentDetailPage() {
   const studentId = Number(id);
   const schoolId = useAuthStore((s) => s.schoolId);
   const queryClient = useQueryClient();
-  const [showHistory, setShowHistory] = useState(false);
   const [comment, setComment] = useState('');
+  // Opt-in per comment, but ticked by default: most comments are written for the family.
+  const [shareWithParent, setShareWithParent] = useState(true);
   const [showEdit, setShowEdit] = useState(false);
   // Roster edits and Sunju linking are SCHOOL_ADMIN-only on the backend (teachers get 403), so teachers never see the controls.
   const role = useAuthStore((s) => s.role);
@@ -264,7 +262,7 @@ export function StudentDetailPage() {
   });
 
   const commentMutation = useMutation({
-    mutationFn: () => createComment(schoolId!, studentId, comment.trim()),
+    mutationFn: () => createComment(schoolId!, studentId, comment.trim(), shareWithParent),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student-comments', schoolId, studentId] });
       setComment('');
@@ -353,22 +351,11 @@ export function StudentDetailPage() {
 
           {fullAccess && (
           <Card>
-            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <CardHeader>
               <CardTitle>{t('student.attendanceHistory')}</CardTitle>
-              {!showHistory && student.classroomId != null && (
-                <Button variant="secondary" onClick={() => setShowHistory(true)}>
-                  {t('student.showLast7Days')}
-                </Button>
-              )}
             </CardHeader>
             <CardBody>
-              {showHistory && schoolId != null && student.classroomId != null ? (
-                <AttendanceHistory schoolId={schoolId} studentId={student.id} classroomId={student.classroomId} />
-              ) : (
-                <p className="text-sm text-slate-500">
-                  {student.classroomId == null ? t('student.noClassForHistory') : t('student.historyHint')}
-                </p>
-              )}
+              {schoolId != null && <AttendanceHistory schoolId={schoolId} studentId={student.id} />}
             </CardBody>
           </Card>
           )}
@@ -392,6 +379,11 @@ export function StudentDetailPage() {
                   {comments.map((c) => (
                     <li key={c.id} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
                       <p className="whitespace-pre-wrap text-sm text-slate-800">{c.text}</p>
+                      <p className="mt-1.5">
+                        <StatusChip tone={c.sharedWithParent ? 'safe' : 'neutral'} size="sm">
+                          {c.sharedWithParent ? t('student.sharedWithParent') : t('student.staffOnly')}
+                        </StatusChip>
+                      </p>
                       {(c.authorEmail || c.createdAt) && (
                         <p className="mt-1.5 text-xs text-slate-500">
                           {[c.authorEmail, c.createdAt && new Date(c.createdAt).toLocaleDateString()].filter(Boolean).join(' · ')}
@@ -421,6 +413,15 @@ export function StudentDetailPage() {
                     placeholder={t('student.commentPlaceholder')}
                     className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
                   />
+                </label>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={shareWithParent}
+                    onChange={(e) => setShareWithParent(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  {t('student.shareWithParent')}
                 </label>
                 <Button type="submit" className="w-fit" isLoading={commentMutation.isPending} disabled={!comment.trim()}>
                   {t('student.addComment')}

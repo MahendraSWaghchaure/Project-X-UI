@@ -180,6 +180,38 @@ export interface StudentComment {
   text: string;
   authorEmail?: string | null;
   createdAt?: string;
+  /** Visible to the child's guardians in the parent app. */
+  sharedWithParent?: boolean;
+}
+
+export interface AttendanceDay {
+  date: string;
+  status: AttendanceStatus;
+}
+
+/** A student's attendance over [from, to]; days nobody marked are not in `days`. */
+export interface AttendanceHistory {
+  from: string;
+  to: string;
+  present: number;
+  absent: number;
+  late: number;
+  /** LATE counts as attended; null when nothing was marked in the range. */
+  attendancePercent: number | null;
+  days: AttendanceDay[];
+}
+
+/** The parent app's read-only view of one child's school record. */
+export interface ChildSchoolRecord {
+  childId: number;
+  /** False until the school links this child to a student in its roster. */
+  linked: boolean;
+  studentName: string | null;
+  classroomName: string | null;
+  section: string | null;
+  attendance: AttendanceHistory | null;
+  assessments: Assessment[];
+  comments: { id: number; text: string; createdAt: string }[];
 }
 
 export interface BulkAttendanceResult {
