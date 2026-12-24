@@ -65,6 +65,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { labelKey: 'dashboard', to: '/parent/dashboard' },
     { labelKey: 'trackBus', to: '/parent/track' },
     { labelKey: 'myChildren', to: '/parent/children' },
+    { labelKey: 'schoolRecord', to: '/parent/school' },
     { labelKey: 'notifications', to: '/parent/notifications' },
     { labelKey: 'myProfile', to: '/parent/profile' },
     { labelKey: 'grievances', to: '/parent/grievances' },

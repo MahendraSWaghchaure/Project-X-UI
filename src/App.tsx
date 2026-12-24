@@ -120,6 +120,7 @@ const NotificationsPage = lazy(() =>
 const CompleteProfilePage = lazy(() =>
   import('@/features/parent/CompleteProfilePage').then((m) => ({ default: m.CompleteProfilePage })),
 );
+const SchoolRecordPage = lazy(() => import('@/features/parent/SchoolRecordPage').then((m) => ({ default: m.SchoolRecordPage })));
 const ParentProfilePage = lazy(() => import('@/features/parent/ProfilePage').then((m) => ({ default: m.ParentProfilePage })));
 const ParentGrievancesPage = lazy(() =>
   import('@/features/parent/GrievancesPage').then((m) => ({ default: m.ParentGrievancesPage })),
@@ -249,6 +250,7 @@ export default function App() {
               <Route path="/parent/dashboard" element={<ParentDashboardPage />} />
               <Route path="/parent/track" element={<TrackBusPage />} />
               <Route path="/parent/children" element={<ParentChildrenPage />} />
+              <Route path="/parent/school" element={<SchoolRecordPage />} />
               <Route path="/parent/notifications" element={<NotificationsPage />} />
               <Route path="/parent/profile" element={<ParentProfilePage />} />
               <Route path="/parent/grievances" element={<ParentGrievancesPage />} />

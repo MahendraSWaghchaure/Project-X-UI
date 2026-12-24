@@ -6,6 +6,8 @@ import type {
   AttendanceRow,
   AttendanceSummary,
   Assessment,
+  AttendanceHistory,
+  ChildSchoolRecord,
   BulkAttendanceRequest,
   BulkAttendanceResult,
   CorrectionDecisionRequest,
@@ -192,9 +194,21 @@ export function listComments(schoolId: number, studentId: number): Promise<Stude
   return apiClient.get<ApiResponse<StudentComment[]>>(`/schools/${schoolId}/students/${studentId}/comments`).then(unwrap);
 }
 
-export function createComment(schoolId: number, studentId: number, text: string): Promise<StudentComment> {
+export function getStudentAttendanceHistory(schoolId: number, studentId: number, from?: string, to?: string): Promise<AttendanceHistory> {
   return apiClient
-    .post<ApiResponse<StudentComment>>(`/schools/${schoolId}/students/${studentId}/comments`, { text })
+    .get<ApiResponse<AttendanceHistory>>(`/schools/${schoolId}/students/${studentId}/attendance-history`, { params: { from, to } })
+    .then(unwrap);
+}
+
+export function getChildSchoolRecord(childId: number, from?: string, to?: string): Promise<ChildSchoolRecord> {
+  return apiClient
+    .get<ApiResponse<ChildSchoolRecord>>(`/parents/me/children/${childId}/school-record`, { params: { from, to } })
+    .then(unwrap);
+}
+
+export function createComment(schoolId: number, studentId: number, text: string, sharedWithParent = false): Promise<StudentComment> {
+  return apiClient
+    .post<ApiResponse<StudentComment>>(`/schools/${schoolId}/students/${studentId}/comments`, { text, sharedWithParent })
     .then(unwrap);
 }
 
