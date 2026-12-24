@@ -19,6 +19,7 @@ export const enPublic = {
     },
   },
   auth: {
+    emailRequired: 'Email is required',
     emailInvalid: 'Enter a valid email',
     passwordRequired: 'Password is required',
     invalidCredentials: 'Invalid email or password',

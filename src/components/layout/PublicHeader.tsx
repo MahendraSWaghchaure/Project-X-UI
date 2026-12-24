@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
 import { useOffCanvasMenu } from './useOffCanvasMenu';
+import { useDashboardPath } from './navConfig';
 
 const NAV_LINKS = [
   { labelKey: 'publicNav.home', to: '/' },
@@ -34,12 +35,15 @@ export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const close = () => setMenuOpen(false);
+  // A still-logged-in user who clicked the dashboard's logo back to this public page should see a
+  // way back in, not a "Sign in" button that makes it look like they were logged out.
+  const dashboardPath = useDashboardPath();
 
   useOffCanvasMenu(menuOpen, close, panelRef);
 
   return (
     <header className="glass sticky top-0 z-40 border-b border-slate-200">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-[120rem] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-10">
         {/* Phones: hamburger left, logo centered, nav/actions moved into the off-canvas drawer below. */}
         <button
           type="button"
@@ -65,11 +69,13 @@ export function PublicHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link to="/driver/register" className="hidden sm:block">
-            <Button variant="secondary">{t('publicNav.registerDriver')}</Button>
-          </Link>
-          <Link to="/login" className="hidden md:block">
-            <Button>{t('publicNav.signIn')}</Button>
+          {!dashboardPath && (
+            <Link to="/driver/register" className="hidden sm:block">
+              <Button variant="secondary">{t('publicNav.registerDriver')}</Button>
+            </Link>
+          )}
+          <Link to={dashboardPath ?? '/login'} className="hidden md:block">
+            <Button>{dashboardPath ? t('nav.dashboard') : t('publicNav.signIn')}</Button>
           </Link>
         </div>
       </div>
@@ -108,13 +114,15 @@ export function PublicHeader() {
               ))}
             </nav>
             <div className="flex flex-col gap-2 border-t border-white/10 px-5 py-4">
-              <Link to="/driver/register" onClick={close}>
-                <Button variant="secondary" className="w-full">
-                  {t('publicNav.registerDriver')}
-                </Button>
-              </Link>
-              <Link to="/login" onClick={close}>
-                <Button className="w-full">{t('publicNav.signIn')}</Button>
+              {!dashboardPath && (
+                <Link to="/driver/register" onClick={close}>
+                  <Button variant="secondary" className="w-full">
+                    {t('publicNav.registerDriver')}
+                  </Button>
+                </Link>
+              )}
+              <Link to={dashboardPath ?? '/login'} onClick={close}>
+                <Button className="w-full">{dashboardPath ? t('nav.dashboard') : t('publicNav.signIn')}</Button>
               </Link>
             </div>
           </aside>

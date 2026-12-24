@@ -54,7 +54,13 @@ apiClient.interceptors.response.use(
       console.error(`[API ${error.response?.status ?? '?'}] ${originalRequest?.url ?? ''} - trace ${traceId}`);
     }
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retried) {
+    // A 401 from the login call itself means wrong credentials, not an expired session - attempting
+    // a refresh here fails immediately (no refresh token exists yet) and used to fall into the
+    // catch below, which redirected to /login via a hard page reload. That reload wiped the form
+    // and the error message before either could render, so a wrong password looked like the click
+    // silently did nothing (QA BUG-03).
+    const isAuthEndpoint = originalRequest?.url?.includes('/auth/login') || originalRequest?.url?.includes('/auth/refresh');
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retried && !isAuthEndpoint) {
       originalRequest._retried = true;
       try {
         refreshPromise ??= refreshAccessToken().finally(() => {

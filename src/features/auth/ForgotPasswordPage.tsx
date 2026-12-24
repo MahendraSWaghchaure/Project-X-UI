@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
-const schema = z.object({ email: z.string().email('auth.emailInvalid') });
+const schema = z.object({ email: z.string().min(1, 'auth.emailRequired').email('auth.emailInvalid') });
 type FormValues = z.infer<typeof schema>;
 
 export function ForgotPasswordPage() {

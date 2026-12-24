@@ -18,7 +18,7 @@ export function PublicFooter() {
   return (
     <footer className="relative bg-nav-bg text-nav-ink">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent opacity-70" />
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="mx-auto grid max-w-[120rem] grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 lg:px-10 md:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div className="col-span-2 md:col-span-1">
           <Logo size="md" tone="light" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-nav-muted">{t('pub.footer.tagline')}</p>

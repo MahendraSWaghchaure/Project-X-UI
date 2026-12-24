@@ -14,7 +14,7 @@ import { Logo } from '@/components/ui/Logo';
 import type { Role } from '@/types/auth';
 
 const schema = z.object({
-  email: z.string().email('auth.emailInvalid'),
+  email: z.string().min(1, 'auth.emailRequired').email('auth.emailInvalid'),
   password: z.string().min(1, 'auth.passwordRequired'),
 });
 type FormValues = z.infer<typeof schema>;

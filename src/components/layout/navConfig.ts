@@ -1,7 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { listMyClassrooms } from '@/lib/api/attendance';
 import { splitTeacherClassrooms } from '@/features/teacher/useTeacherAccess';
+import { useAuthStore } from '@/lib/authStore';
 import type { Role } from '@/types/auth';
+
+/** The signed-in user's dashboard route, or null when signed out - public pages use it to show
+ * "Dashboard" instead of "Sign in" for an already-logged-in visitor. */
+export function useDashboardPath(): string | null {
+  const role = useAuthStore((state) => state.role);
+  return role ? DASHBOARD_PATH_BY_ROLE[role] : null;
+}
 
 /**
  * Single source of truth for every role's sidebar. `labelKey` is an i18n key under `nav.`.

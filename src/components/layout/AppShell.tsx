@@ -137,34 +137,17 @@ export function AppShell() {
         {t('ui.skipToContent')}
       </a>
 
-      {/* Desktop sidebar: sticky column, lg and up. Always dark (navy by day, near-black at night) so the brand reads the same in both themes. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-nav-bg text-nav-ink lg:flex">
-        <div className="px-5 pb-5 pt-6">
-          <Logo size="sm" tone="light" />
-        </div>
-        {navLinks}
-        <div className="mx-3 mb-4 flex items-center gap-3 rounded-xl border border-nav-line bg-white/5 p-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold uppercase text-on-accent">
-            {(email ?? '?').charAt(0)}
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-xs font-bold uppercase tracking-wider text-white">
-              {role ? t(`nav.role.${role}`) : ''}
-            </span>
-            <span className="block truncate text-xs text-nav-muted">{email}</span>
-          </span>
-        </div>
-      </aside>
-
-      {/* Mobile sidebar: off-canvas drawer below lg, toggled from the header hamburger.
-          z-[1100]: Leaflet's own panes/controls climb up to z-index 1000 (its zoom controls),
-          and since `.leaflet-container` doesn't itself establish a new stacking context (it's
-          `position: relative` with `z-index: auto`), those internal z-indices compare directly
-          against any other positioned element on the page - a live map (e.g. TrackBusPage,
-          VehicleLiveMapModal) rendered in <main> would otherwise show through on top of this
-          drawer at the old z-50. Same fix family as Select.tsx's listbox panel vs LocationPicker. */}
+      {/* Sidebar: an auto-hiding off-canvas drawer at every breakpoint (not just mobile) - it stays
+          out of the way until the header hamburger opens it, instead of permanently occupying a
+          256px column on desktop. z-[1100]: Leaflet's own panes/controls climb up to z-index 1000
+          (its zoom controls), and since `.leaflet-container` doesn't itself establish a new
+          stacking context (it's `position: relative` with `z-index: auto`), those internal
+          z-indices compare directly against any other positioned element on the page - a live map
+          (e.g. TrackBusPage, VehicleLiveMapModal) rendered in <main> would otherwise show through
+          on top of this drawer at the old z-50. Same fix family as Select.tsx's listbox panel vs
+          LocationPicker. */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-[1100] lg:hidden">
+        <div className="fixed inset-0 z-[1100]">
           <div className="absolute inset-0 animate-fade-in bg-scrim backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
           <aside
             ref={mobilePanelRef}
@@ -184,6 +167,17 @@ export function AppShell() {
               </button>
             </div>
             {navLinks}
+            <div className="mx-3 mb-4 flex items-center gap-3 rounded-xl border border-nav-line bg-white/5 p-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold uppercase text-on-accent">
+                {(email ?? '?').charAt(0)}
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-xs font-bold uppercase tracking-wider text-white">
+                  {role ? t(`nav.role.${role}`) : ''}
+                </span>
+                <span className="block truncate text-xs text-nav-muted">{email}</span>
+              </span>
+            </div>
           </aside>
         </div>
       )}
@@ -195,11 +189,11 @@ export function AppShell() {
               onClick={() => setMobileNavOpen(true)}
               aria-label={t('shell.openMenu')}
               aria-expanded={mobileNavOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <Link to="/" aria-label={t('ui.logoHome')} className="rounded-lg lg:hidden">
+            <Link to="/" aria-label={t('ui.logoHome')} className="rounded-lg">
               <BrandMark size={30} />
             </Link>
             <span className="hidden rounded-full bg-primary-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-text sm:inline">
@@ -229,7 +223,7 @@ export function AppShell() {
             <AccountMenu />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[88rem] flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main" className="mx-auto w-full max-w-[120rem] flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
         {/* Safe-arrival approval prompt: app-wide for parents so it shows on whichever screen they are on. */}
