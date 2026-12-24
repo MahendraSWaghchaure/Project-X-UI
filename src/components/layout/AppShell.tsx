@@ -8,7 +8,12 @@ import { BrandMark, Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Select } from '@/components/ui/Select';
 import { ParentArrivalApproval } from '@/components/arrivals/ParentArrivalApproval';
+import { isNativeApp } from '@/lib/native';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { AccountMenu } from './AccountMenu';
+import { MobileTabBar } from './MobileTabBar';
+import { OfflineBanner } from './OfflineBanner';
+import { PullToRefresh } from './PullToRefresh';
 import { useOffCanvasMenu } from './useOffCanvasMenu';
 
 function LanguageSwitcher() {
@@ -62,6 +67,7 @@ export function AppShell() {
   }, [location.pathname]);
 
   useOffCanvasMenu(mobileNavOpen, () => setMobileNavOpen(false), mobilePanelRef);
+  usePushNotifications();
 
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
@@ -183,9 +189,16 @@ export function AppShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col" aria-hidden={mobileNavOpen || undefined}>
-        <header className="glass sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 sm:px-6">
+        <header
+          className={cn(
+            'glass sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 sm:px-6',
+            isNativeApp && 'pt-[max(0.625rem,env(safe-area-inset-top))]',
+          )}
+        >
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {/* In the app the bottom tab bar's "More" opens the drawer instead. */}
             <button
+              hidden={isNativeApp}
               onClick={() => setMobileNavOpen(true)}
               aria-label={t('shell.openMenu')}
               aria-expanded={mobileNavOpen}
@@ -223,9 +236,26 @@ export function AppShell() {
             <AccountMenu />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[120rem] flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+        <OfflineBanner />
+        <main
+          id="main"
+          className={cn(
+            'mx-auto w-full max-w-[120rem] flex-1 p-4 sm:p-6 lg:p-8',
+            // Room for the fixed bottom tab bar plus the gesture-bar inset.
+            isNativeApp && 'pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-[calc(6rem+env(safe-area-inset-bottom))]',
+          )}
+        >
+          {isNativeApp ? (
+            <PullToRefresh>
+              <Outlet />
+            </PullToRefresh>
+          ) : (
+            <Outlet />
+          )}
         </main>
+        {isNativeApp && role && (
+          <MobileTabBar role={role} navItems={navItems} onMore={() => setMobileNavOpen(true)} moreOpen={mobileNavOpen} />
+        )}
         {/* Safe-arrival approval prompt: app-wide for parents so it shows on whichever screen they are on. */}
         {role === 'PARENT' && <ParentArrivalApproval />}
         {/* Live "child dropped but not marked present" popup for teachers, on whichever screen they are on. */}
