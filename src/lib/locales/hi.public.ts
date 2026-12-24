@@ -22,6 +22,7 @@ export const hiPublic: Translations<typeof enPublic> = {
     },
   },
   auth: {
+    emailRequired: 'ईमेल आवश्यक है',
     emailInvalid: 'मान्य ईमेल दर्ज करें',
     passwordRequired: 'पासवर्ड आवश्यक है',
     invalidCredentials: 'ईमेल या पासवर्ड गलत है',

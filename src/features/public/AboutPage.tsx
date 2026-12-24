@@ -12,7 +12,7 @@ export function AboutPage() {
   const { t } = useTranslation();
   return (
     <PublicLayout>
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-[120rem] px-4 py-16 sm:px-6 lg:px-10 sm:py-20">
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <div>
             <h1 className="text-sm font-semibold uppercase tracking-wide text-blue-600">{t('about.heading')}</h1>

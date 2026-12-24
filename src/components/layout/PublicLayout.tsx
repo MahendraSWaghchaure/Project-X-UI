@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
+import { useDashboardPath } from './navConfig';
 import { Button } from '@/components/ui/Button';
 
 /** Shared chrome for every public marketing page (Home/About/Vision/Benefits) - header, a
  * closing sign-in CTA, and the footer, so each page only has to own its own content. */
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const dashboardPath = useDashboardPath();
   return (
     <div className="flex min-h-screen flex-col">
       <PublicHeader />
@@ -21,9 +23,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           {t('pub.ctaTitle')}
         </p>
         <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/login">
+          <Link to={dashboardPath ?? '/login'}>
             <Button variant="accent" size="lg">
-              {t('publicNav.signIn')}
+              {dashboardPath ? t('nav.dashboard') : t('publicNav.signIn')}
             </Button>
           </Link>
         </div>

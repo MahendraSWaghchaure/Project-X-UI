@@ -17,7 +17,7 @@ export function VisionPage() {
         </p>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-[120rem] px-4 py-16 sm:px-6 lg:px-10 sm:py-20">
         <div className="grid gap-6 sm:grid-cols-2">
           {PILLARS.map((pillar) => (
             <div key={pillar} className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">

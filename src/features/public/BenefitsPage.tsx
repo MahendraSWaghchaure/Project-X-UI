@@ -16,7 +16,7 @@ export function BenefitsPage() {
   const { t } = useTranslation();
   return (
     <PublicLayout>
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-[120rem] px-4 py-16 sm:px-6 lg:px-10 sm:py-20">
         <div className="text-center">
           <h1 className="text-sm font-semibold uppercase tracking-wide text-blue-600">{t('benefits.heading')}</h1>
           <p className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">{t('benefits.title')}</p>

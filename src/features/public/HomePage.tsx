@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { useDashboardPath } from '@/components/layout/navConfig';
 import { Button } from '@/components/ui/Button';
 
 // Real, currently-in-service school buses, photographed in three different Indian cities - not
@@ -34,10 +35,11 @@ const CHIPS = ['gps', 'verified', 'insurance', 'alerts'] as const;
 
 export function HomePage() {
   const { t } = useTranslation();
+  const dashboardPath = useDashboardPath();
   return (
     <PublicLayout>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/60 to-transparent px-4 py-16 sm:px-6 sm:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/60 to-transparent px-4 py-16 sm:px-6 lg:px-10 sm:py-20">
         <div
           aria-hidden
           className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-accent/45 blur-3xl dark:bg-accent/10"
@@ -47,7 +49,7 @@ export function HomePage() {
           className="pointer-events-none absolute bottom-0 left-0 h-72 w-72 rounded-full bg-primary/20 blur-3xl dark:bg-primary/30"
         />
         <div aria-hidden className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
+        <div className="relative mx-auto grid max-w-[120rem] items-center gap-10 md:grid-cols-2">
           <div className="text-center md:text-left">
             <h1 className="mx-auto max-w-xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:mx-0">
               {t('home.heroTitle')} <span className="text-primary-text dark:text-accent">{t('home.heroTitleAccent')}</span>
@@ -56,14 +58,16 @@ export function HomePage() {
               {t('home.heroBody')}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-              <Link to="/login">
-                <Button className="px-6 py-2.5 text-base">{t('home.signIn')}</Button>
+              <Link to={dashboardPath ?? '/login'}>
+                <Button className="px-6 py-2.5 text-base">{dashboardPath ? t('nav.dashboard') : t('home.signIn')}</Button>
               </Link>
-              <Link to="/driver/register">
-                <Button variant="secondary" className="px-6 py-2.5 text-base">
-                  {t('home.registerDriver')}
-                </Button>
-              </Link>
+              {!dashboardPath && (
+                <Link to="/driver/register">
+                  <Button variant="secondary" className="px-6 py-2.5 text-base">
+                    {t('home.registerDriver')}
+                  </Button>
+                </Link>
+              )}
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 md:justify-start">
               {CHIPS.map((chip) => (
@@ -150,7 +154,7 @@ export function HomePage() {
       </section>
 
       {/* Explore - each topic now lives on its own page instead of one long scroll */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <section className="mx-auto max-w-[120rem] px-4 py-20 sm:px-6 lg:px-10">
         <div className="text-center">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-blue-600">{t('home.learnMore')}</h2>
           <p className="mt-3 text-3xl font-bold text-slate-900">{t('home.exploreTitle')}</p>
