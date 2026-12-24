@@ -31,11 +31,12 @@ const schema = z.object({
     .refine((v) => /^[A-Z0-9]+$/.test(v), 'driverRegister.regAlnum'),
   vehicleType: z.enum(['VAN', 'BUS']),
   vehicleSeatCapacity: z.coerce
-    .number({ invalid_type_error: 'validation.number' })
+    .number({ error: 'validation.number' })
     .int('validation.number')
     .min(1, 'driverRegister.seatMin'),
 });
-type FormValues = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 export function DriverRegisterPage() {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ export function DriverRegisterPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { vehicleType: 'VAN' } });
+  } = useForm<FormInput, unknown, FormValues>({ resolver: zodResolver(schema), defaultValues: { vehicleType: 'VAN' } });
 
   const mutation = useMutation({
     mutationFn: (values: FormValues) => selfRegisterDriver(values),

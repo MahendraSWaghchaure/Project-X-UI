@@ -25,7 +25,7 @@ import type { StudentSearchResult } from '@/types/attendance';
 
 const schema = z
   .object({
-    schoolId: z.coerce.number({ required_error: 'parentGrievances.chooseSchool' }),
+    schoolId: z.coerce.number({ error: 'parentGrievances.chooseSchool' }),
     type: z.enum(PARENT_GRIEVANCE_TYPES as [string, ...string[]]),
     otherDescription: z.string().trim().max(500).optional(),
     driverId: z.string().optional(),
@@ -37,7 +37,8 @@ const schema = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['otherDescription'], message: 'validation.required' });
     }
   });
-type FormValues = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 export function ParentGrievancesPage() {
   const { t, i18n } = useTranslation();
@@ -67,7 +68,7 @@ export function ParentGrievancesPage() {
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { type: 'OTHER' } });
+  } = useForm<FormInput, unknown, FormValues>({ resolver: zodResolver(schema), defaultValues: { type: 'OTHER' } });
   const type = watch('type');
   const schoolId = watch('schoolId');
 

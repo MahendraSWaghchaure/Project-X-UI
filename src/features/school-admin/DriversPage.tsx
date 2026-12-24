@@ -49,6 +49,7 @@ const createSchema = z.object({
   baseSalaryMonthly: z.union([z.literal(''), z.coerce.number().min(0, 'validation.positive')]).optional(),
 });
 type CreateValues = z.input<typeof createSchema>;
+type CreateOutput = z.output<typeof createSchema>;
 
 const editSchema = createSchema.omit({ email: true, password: true });
 
@@ -84,7 +85,7 @@ function DriverFormModal({ open, onClose, schoolId, driver }: { open: boolean; o
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CreateValues>({ resolver: zodResolver(editing ? (editSchema as unknown as typeof createSchema) : createSchema), defaultValues: defaults(driver) });
+  } = useForm<CreateValues, unknown, CreateOutput>({ resolver: zodResolver(editing ? (editSchema as unknown as typeof createSchema) : createSchema), defaultValues: defaults(driver) });
 
   useEffect(() => {
     if (open) reset(defaults(driver));
@@ -92,7 +93,7 @@ function DriverFormModal({ open, onClose, schoolId, driver }: { open: boolean; o
   }, [open, driver?.id]);
 
   const mutation = useMutation({
-    mutationFn: (v: CreateValues) => {
+    mutationFn: (v: CreateOutput) => {
       const common = {
         firstName: v.firstName,
         lastName: v.lastName,
