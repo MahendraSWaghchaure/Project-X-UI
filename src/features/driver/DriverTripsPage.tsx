@@ -25,6 +25,7 @@ import { ArrivalOutcomeChip } from '@/components/ui/StatusChip';
 import { SafeArrivalStepper } from '@/components/arrivals/SafeArrivalStepper';
 import { QrScanner } from '@/components/QrScanner';
 import { SkeletonCards } from '@/components/ui/Skeleton';
+import { LocationSharingStatus } from './LocationSharingStatus';
 import type { Arrival } from '@/types/attendance';
 import type { ChildTripEvent, ChildTripEventType, Trip, TripManifestEntry, TripStatus } from '@/types/tracking';
 
@@ -120,6 +121,7 @@ function TripCard({ trip, hero }: { trip: Trip; hero: boolean }) {
         )}
         {isActive(trip) && (
           <>
+            <LocationSharingStatus tripId={trip.id} />
             <ActiveTripPanel trip={trip} />
             <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
               <Button size="lg" isLoading={completeMutation.isPending} onClick={() => completeMutation.mutate()}>

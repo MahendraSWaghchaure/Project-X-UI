@@ -33,6 +33,7 @@ function LanguageSwitcher() {
 
 import { useNavItems } from './navConfig';
 import { TeacherAlertPopup } from '@/features/teacher/TeacherAlertPopup';
+import { DriverLocationSharer } from '@/features/driver/DriverLocationSharer';
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -260,6 +261,8 @@ export function AppShell() {
         {role === 'PARENT' && <ParentArrivalApproval />}
         {/* Live "child dropped but not marked present" popup for teachers, on whichever screen they are on. */}
         {role === 'TEACHER' && <TeacherAlertPopup />}
+        {/* The driver's phone is the bus GPS tracker during a trip, whichever screen they are on. */}
+        {role === 'DRIVER' && <DriverLocationSharer />}
       </div>
     </div>
   );
