@@ -17,8 +17,8 @@ const assessmentSchema = z
   .object({
     examName: z.string().trim().min(1, 'validation.required'),
     subject: z.string().trim().min(1, 'validation.required'),
-    maxMarks: z.coerce.number({ invalid_type_error: 'validation.number' }).positive('validation.positive'),
-    marksObtained: z.coerce.number({ invalid_type_error: 'validation.number' }).min(0, 'validation.positive'),
+    maxMarks: z.coerce.number({ error: 'validation.number' }).positive('validation.positive'),
+    marksObtained: z.coerce.number({ error: 'validation.number' }).min(0, 'validation.positive'),
     examDate: z.string().min(1, 'validation.required'),
   })
   .refine((v) => v.marksObtained <= v.maxMarks, { path: ['marksObtained'], message: 'validation.marksExceedMax' });

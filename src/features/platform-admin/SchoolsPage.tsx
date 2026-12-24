@@ -160,7 +160,7 @@ const schema = z.object({
   name: z.string().min(1, 'validation.required'),
   address: z.string().min(1, 'validation.required'),
   city: z.string().min(1, 'validation.required'),
-  districtId: z.number({ required_error: 'validation.required', invalid_type_error: 'validation.required' }),
+  districtId: z.number({ error: 'validation.required' }),
   contactPhone: phoneSchema,
   contactEmail: z.string().min(1, 'validation.required').email('validation.email'),
   latitude: z.number().optional(),
