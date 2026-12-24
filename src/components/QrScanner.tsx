@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserQRCodeReader } from '@zxing/browser';
 import type { IScannerControls } from '@zxing/browser';
 import { Button } from '@/components/ui/Button';
 
@@ -16,20 +15,27 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
   const [cameraError, setCameraError] = useState(false);
 
   useEffect(() => {
-    const reader = new BrowserQRCodeReader();
     let controls: IScannerControls | undefined;
     let cancelled = false;
 
-    reader
-      .decodeFromVideoDevice(undefined, videoRef.current!, (result) => {
-        if (result && !cancelled) {
-          onScan(result.getText());
-        }
-      })
+    // The decoder is ~1.5 MB of source, so it's fetched only when a scanner actually opens rather
+    // than with the driver trips page.
+    import('@zxing/browser')
+      .then(({ BrowserQRCodeReader }) =>
+        new BrowserQRCodeReader().decodeFromVideoDevice(undefined, videoRef.current!, (result) => {
+          if (result && !cancelled) {
+            onScan(result.getText());
+          }
+        }),
+      )
       .then((c) => {
         controls = c;
+        // Closed while the camera was still starting: release it now instead of leaving it on.
+        if (cancelled) c.stop();
       })
-      .catch(() => setCameraError(true));
+      .catch(() => {
+        if (!cancelled) setCameraError(true);
+      });
 
     return () => {
       cancelled = true;

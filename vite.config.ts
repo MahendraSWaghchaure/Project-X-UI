@@ -12,6 +12,22 @@ export default defineConfig({
   define: {
     global: 'globalThis',
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Long-lived vendor chunks: an app deploy then only invalidates the small app chunk, and
+        // returning users (and the WebView after an APK update) keep the libraries cached.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+          if (/[\\/]node_modules[\\/](@stomp|sockjs-client)[\\/]/.test(id)) return 'vendor-realtime';
+          if (/[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/.test(id)) return 'vendor-i18n';
+          if (/[\\/]node_modules[\\/](axios|@tanstack|zod|react-hook-form|@hookform|zustand)[\\/]/.test(id)) return 'vendor-data';
+          return undefined;
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
