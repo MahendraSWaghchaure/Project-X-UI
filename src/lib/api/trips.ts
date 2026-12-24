@@ -58,6 +58,22 @@ export function recordParentHomeArrival(tripId: number, childId: number): Promis
     .then(unwrap);
 }
 
+/** One GPS fix from the driver's phone (see useTripLocationSharing). */
+export interface TripLocationPoint {
+  latitude: number;
+  longitude: number;
+  speedKmh?: number | null;
+  headingDegrees?: number | null;
+  accuracyMeters?: number | null;
+  recordedAt?: string;
+}
+
+export function uploadTripLocations(tripId: number, points: TripLocationPoint[]): Promise<{ accepted: number; dropped: number }> {
+  return apiClient
+    .post<ApiResponse<{ accepted: number; dropped: number }>>(`/trips/${tripId}/locations`, { points })
+    .then(unwrap);
+}
+
 export function getTodaysTripForMyChild(childId: number, direction: TripDirection): Promise<Trip> {
   return apiClient
     .get<ApiResponse<Trip>>(`/parents/me/children/${childId}/trips/today`, { params: { direction } })

@@ -302,6 +302,18 @@ export const enAttendance = {
     waiting: 'Waiting for your confirmation',
   },
   driver: {
+    locationSharing: {
+      notificationTitle: 'Sunju is sharing the bus location',
+      notificationBody: 'Parents can see the bus live until you complete this trip.',
+      sharing: 'Sharing bus location with parents',
+      sharingSince: 'Sharing bus location · last sent {{time}}',
+      starting: 'Turning on location sharing…',
+      denied: 'Location permission is off, so parents cannot see the bus. Allow location for Sunju.',
+      unavailable: 'Location is unavailable on this device right now.',
+      keepOpen: 'Keep this page open during the trip, or use the Sunju app to share in the background.',
+      waitingForSignal: 'Waiting for mobile signal. Positions will be sent when it is back.',
+      openSettings: 'Open settings',
+    },
     title: 'Today’s Trips',
     noTripsTitle: 'No trips today',
     noTripsBody: 'Trips scheduled for you will show up here.',
