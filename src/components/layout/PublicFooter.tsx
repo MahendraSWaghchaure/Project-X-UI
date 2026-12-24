@@ -29,6 +29,7 @@ export function PublicFooter() {
             <li><Link to="/about" className={linkClasses}>{t('publicNav.about')}</Link></li>
             <li><Link to="/vision" className={linkClasses}>{t('publicNav.vision')}</Link></li>
             <li><Link to="/benefits" className={linkClasses}>{t('publicNav.benefits')}</Link></li>
+            <li><Link to="/privacy" className={linkClasses}>{t('privacy.title')}</Link></li>
           </ul>
         </div>
         <div>

@@ -1,5 +1,10 @@
 /** Shared words, validation messages and enum labels used across the whole app. Merged into `translation` in src/lib/i18n.ts. */
 export const enCommon = {
+  errorBoundary: {
+    title: 'Something went wrong',
+    body: 'The page hit an unexpected error. Reloading usually fixes it.',
+    reload: 'Reload',
+  },
   common: {
     cancel: 'Cancel',
     yes: 'Yes',
@@ -145,6 +150,9 @@ export const enCommon = {
     minLength: 'Must be at least {{min}} characters',
     maxLength: 'Must be at most {{max}} characters',
     passwordMin: 'Password must be at least 8 characters',
+    passwordMax: 'Password must be at most 128 characters',
+    passwordTooSimple: 'Password is too simple - use a mix of different characters',
+    passwordHint: 'At least 8 characters. Avoid common passwords like "password123".',
     passwordMismatch: 'Passwords do not match',
     latitude: 'Latitude must be between -90 and 90',
     longitude: 'Longitude must be between -180 and 180',

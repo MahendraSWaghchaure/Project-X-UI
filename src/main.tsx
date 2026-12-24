@@ -6,16 +6,21 @@ import App from './App';
 import './index.css';
 import '@/lib/i18n';
 import { hideSplash, initNativeShell } from '@/lib/nativeShell';
+import { initMonitoring } from '@/lib/monitoring';
+import { AppErrorBoundary } from '@/components/layout/AppErrorBoundary';
 
+initMonitoring();
 void initNativeShell();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppProviders>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </AppProviders>
+    <AppErrorBoundary>
+      <AppProviders>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AppProviders>
+    </AppErrorBoundary>
   </StrictMode>,
 );
 

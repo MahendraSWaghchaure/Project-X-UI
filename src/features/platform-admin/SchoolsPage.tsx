@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { newPasswordSchema } from '@/lib/passwordRules';
 import { useTranslation } from 'react-i18next';
 import { Building2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -167,7 +168,7 @@ const schema = z.object({
   adminFirstName: z.string().min(1, 'validation.required'),
   adminLastName: z.string().min(1, 'validation.required'),
   adminEmail: z.string().email('validation.email'),
-  adminPassword: z.string().min(8, 'validation.passwordMin'),
+  adminPassword: newPasswordSchema,
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -502,6 +503,7 @@ export function SchoolsPage() {
           <Input label={t('platformSchools.adminLastName')} required error={err(errors.adminLastName?.message)} {...register('adminLastName')} />
           <Input label={t('platformSchools.adminEmail')} type="email" required error={err(errors.adminEmail?.message)} {...register('adminEmail')} />
           <PasswordInput
+            hint={t('validation.passwordHint')}
             label={t('platformSchools.adminPassword')}
             required
             error={err(errors.adminPassword?.message)}

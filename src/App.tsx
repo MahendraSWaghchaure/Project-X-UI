@@ -15,6 +15,7 @@ import { NotFoundPage } from '@/features/public/NotFoundPage';
 // Everything below is code-split per role, so e.g. a parent's first load never downloads
 // platform-admin/school-admin/driver code - only Home/Login/NotFound (the routes every visitor's
 // first paint can hit) stay in the main bundle. See PageLoading's fallback below.
+const PrivacyPolicyPage = lazy(() => import('@/features/public/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const AboutPage = lazy(() => import('@/features/public/AboutPage').then((m) => ({ default: m.AboutPage })));
 const VisionPage = lazy(() => import('@/features/public/VisionPage').then((m) => ({ default: m.VisionPage })));
 const BenefitsPage = lazy(() => import('@/features/public/BenefitsPage').then((m) => ({ default: m.BenefitsPage })));
@@ -156,6 +157,7 @@ export default function App() {
           {/* Public */}
           <Route path="/" element={isNativeApp ? <NativeEntry /> : <HomePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/vision" element={<VisionPage />} />
           <Route path="/benefits" element={<BenefitsPage />} />
           <Route path="/login" element={<LoginPage />} />

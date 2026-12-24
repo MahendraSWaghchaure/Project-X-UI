@@ -25,6 +25,8 @@ import { enComponents } from './locales/en.components';
 import { hiComponents } from './locales/hi.components';
 import { enUi } from './locales/en.ui';
 import { hiUi } from './locales/hi.ui';
+import { enLegal } from './locales/en.legal';
+import { hiLegal } from './locales/hi.legal';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -54,6 +56,7 @@ export const resources = {
       enBase,
       enAttendance,
       enPublic,
+      enLegal,
       enParent,
       enDriverApp,
       enAdmin,
@@ -70,6 +73,7 @@ export const resources = {
       hiBase,
       hiAttendance,
       hiPublic,
+      hiLegal,
       hiParent,
       hiDriverApp,
       hiAdmin,

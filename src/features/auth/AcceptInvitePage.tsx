@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { newPasswordSchema } from '@/lib/passwordRules';
 import { acceptInvitation } from '@/lib/api/auth';
 import { useAuthStore } from '@/lib/authStore';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +14,7 @@ import { Logo } from '@/components/ui/Logo';
 
 const schema = z
   .object({
-    newPassword: z.string().min(8, 'auth.passwordAtLeast8'),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
@@ -58,6 +59,7 @@ export function AcceptInvitePage() {
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <PasswordInput
+              hint={t('validation.passwordHint')}
               label={t('auth.newPassword')}
               required
               error={err(errors.newPassword?.message)}

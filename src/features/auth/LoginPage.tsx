@@ -129,6 +129,9 @@ export function LoginPage() {
               <Link to="/forgot-password" className="text-center text-sm text-slate-500 hover:text-blue-600">
                 {t('login.forgotPassword')}
               </Link>
+              <Link to="/privacy" className="text-center text-xs text-slate-400 hover:text-blue-600">
+                {t('privacy.title')}
+              </Link>
             </form>
           </CardBody>
         </Card>
