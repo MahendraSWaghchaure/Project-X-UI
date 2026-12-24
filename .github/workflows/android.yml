@@ -1,0 +1,84 @@
+name: Android build
+
+# Builds the Capacitor Android app. Always produces a debug APK; when the upload-key secrets are
+# configured it also produces a signed release APK and the .aab that Google Play takes.
+#
+# Repository settings used:
+#   vars.SUNJU_API_BASE_URL / vars.SUNJU_WS_BASE_URL  - backend the app talks to
+#   vars.SUNJU_SENTRY_DSN (optional), vars.SUNJU_ENABLE_PUSH (optional, "true" once Firebase is set up)
+#   secrets.SUNJU_UPLOAD_KEYSTORE_BASE64              - base64 of the upload .jks
+#   secrets.SUNJU_UPLOAD_STORE_PASSWORD / SUNJU_UPLOAD_KEY_ALIAS / SUNJU_UPLOAD_KEY_PASSWORD
+#   secrets.SUNJU_GOOGLE_SERVICES_JSON (optional)     - Firebase config for push notifications
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      VITE_API_BASE_URL: ${{ vars.SUNJU_API_BASE_URL }}
+      VITE_WS_BASE_URL: ${{ vars.SUNJU_WS_BASE_URL }}
+      VITE_SENTRY_DSN: ${{ vars.SUNJU_SENTRY_DSN }}
+      VITE_ENABLE_PUSH: ${{ vars.SUNJU_ENABLE_PUSH }}
+      VITE_APP_RELEASE: android-${{ github.run_number }}
+      HAS_SIGNING: ${{ secrets.SUNJU_UPLOAD_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Add Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.SUNJU_GOOGLE_SERVICES_JSON }}
+        if: env.GOOGLE_SERVICES_JSON != ''
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} --no-daemon
+
+      - name: Build signed release APK and bundle
+        if: env.HAS_SIGNING == 'true'
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SUNJU_UPLOAD_KEYSTORE_BASE64 }}
+          SUNJU_UPLOAD_STORE_PASSWORD: ${{ secrets.SUNJU_UPLOAD_STORE_PASSWORD }}
+          SUNJU_UPLOAD_KEY_ALIAS: ${{ secrets.SUNJU_UPLOAD_KEY_ALIAS }}
+          SUNJU_UPLOAD_KEY_PASSWORD: ${{ secrets.SUNJU_UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export SUNJU_UPLOAD_STORE_FILE="$RUNNER_TEMP/upload.jks"
+          ./gradlew assembleRelease bundleRelease -PversionCode=${{ github.run_number }} --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sunju-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_SIGNING == 'true'
+        with:
+          name: sunju-release
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30

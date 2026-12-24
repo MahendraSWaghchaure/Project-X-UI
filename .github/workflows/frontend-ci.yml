@@ -1,7 +1,5 @@
 name: Frontend CI
 
-# This pipeline cannot run yet - nothing in this repo is committed/pushed to a remote. It's written
-# now so it's ready the moment that happens; it is not activated by writing this file.
 on:
   push:
     branches: [main]
@@ -15,21 +13,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
 
       - run: npm ci
 
-      # Plain `tsc --noEmit` checks zero files in this project (see memory
-      # feedback_frontend_typecheck_gotcha) - `-b` is required to actually typecheck anything.
+      # Plain `tsc --noEmit` checks zero files in this project - `-b` is required to typecheck anything.
       - name: Typecheck
         run: npx tsc -b
 
       - name: Lint
         run: npm run lint
 
-      # This machine's local runs have needed --maxWorkers=1 under memory pressure; GitHub's runners
-      # have more headroom, but the explicit worker count keeps CI behavior deterministic either way.
       - name: Test
         run: npx vitest run --maxWorkers=2
 
@@ -43,5 +38,18 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # A real deploy job belongs here once there's an actual target and hosting decision - same note as
-  # the backend pipeline: not stubbed out blind.
+  # Fails the run on any high/critical advisory in packages that ship to users. Dev-only tooling is
+  # reported but doesn't block; Dependabot (.github/dependabot.yml) opens the upgrade PRs.
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies (report only)
+        run: npm audit || true
