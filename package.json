@@ -23,6 +23,7 @@
     "@capacitor/splash-screen": "^8.0.3",
     "@capacitor/status-bar": "^8.0.5",
     "@hookform/resolvers": "^3.9.0",
+    "@sentry/react": "^10.78.2",
     "@stomp/stompjs": "^7.0.0",
     "@tanstack/react-query": "^5.60.0",
     "@zxing/browser": "^0.2.1",

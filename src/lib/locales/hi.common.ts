@@ -3,6 +3,11 @@ import type { Translations } from './types';
 
 /** Hindi for shared words, validation messages and enum labels. Typed against the English tree so a missing key fails the build. */
 export const hiCommon: Translations<typeof enCommon> = {
+  errorBoundary: {
+    title: 'कुछ गड़बड़ हो गई',
+    body: 'पेज में एक अनपेक्षित त्रुटि आई। दोबारा लोड करने से आमतौर पर यह ठीक हो जाता है।',
+    reload: 'दोबारा लोड करें',
+  },
   common: {
     cancel: 'रद्द करें',
     yes: 'हाँ',

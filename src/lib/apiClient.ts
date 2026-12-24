@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from './authStore';
 import type { ApiResponse } from '@/types/api';
+import { reportError } from '@/lib/monitoring';
 import type { TokenResponse } from '@/types/auth';
 
 export const apiClient = axios.create({
@@ -52,6 +53,15 @@ apiClient.interceptors.response.use(
     const traceId = error.response?.headers?.['x-request-id'];
     if (traceId) {
       console.error(`[API ${error.response?.status ?? '?'}] ${originalRequest?.url ?? ''} - trace ${traceId}`);
+    }
+    // Server faults go to crash reporting (no-op unless VITE_SENTRY_DSN is set), tagged with the
+    // same request id so the report links straight to the backend log lines.
+    const status = error.response?.status;
+    if (status !== undefined && status >= 500) {
+      const path = (originalRequest?.url ?? '').split('?')[0];
+      reportError(new Error(`API ${status} ${originalRequest?.method?.toUpperCase() ?? ''} ${path}`), {
+        requestId: typeof traceId === 'string' ? traceId : undefined,
+      });
     }
 
     // A 401 from the login call itself means wrong credentials, not an expired session - attempting

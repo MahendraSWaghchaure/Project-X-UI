@@ -1,5 +1,10 @@
 /** Shared words, validation messages and enum labels used across the whole app. Merged into `translation` in src/lib/i18n.ts. */
 export const enCommon = {
+  errorBoundary: {
+    title: 'Something went wrong',
+    body: 'The page hit an unexpected error. Reloading usually fixes it.',
+    reload: 'Reload',
+  },
   common: {
     cancel: 'Cancel',
     yes: 'Yes',
