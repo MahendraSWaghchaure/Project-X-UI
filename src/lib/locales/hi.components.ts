@@ -13,6 +13,12 @@ export const hiComponents: Translations<typeof enComponents> = {
     trackBusLive: 'बस को लाइव ट्रैक करें',
     trackBus: 'बस ट्रैक करें',
     accountMenu: 'खाता मेनू',
+    offline: 'आप ऑफ़लाइन हैं। आखिरी बार लोड की गई जानकारी दिखाई जा रही है।',
+    more: 'और',
+    pullToRefresh: 'रीफ़्रेश करने के लिए नीचे खींचें',
+    releaseToRefresh: 'रीफ़्रेश करने के लिए छोड़ें',
+    refreshing: 'रीफ़्रेश हो रहा है…',
+    primaryTabs: 'मुख्य भाग',
   },
   geo: {
     country: 'देश',

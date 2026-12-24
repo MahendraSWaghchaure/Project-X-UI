@@ -10,6 +10,12 @@ export const enComponents = {
     trackBusLive: 'Track bus live',
     trackBus: 'Track bus',
     accountMenu: 'Account menu',
+    offline: "You're offline. Showing the last loaded information.",
+    more: 'More',
+    pullToRefresh: 'Pull to refresh',
+    releaseToRefresh: 'Release to refresh',
+    refreshing: 'Refreshing…',
+    primaryTabs: 'Main sections',
   },
   geo: {
     country: 'Country',

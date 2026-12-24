@@ -5,6 +5,9 @@ import { AppProviders } from '@/app/providers';
 import App from './App';
 import './index.css';
 import '@/lib/i18n';
+import { hideSplash, initNativeShell } from '@/lib/nativeShell';
+
+void initNativeShell();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -15,3 +18,6 @@ createRoot(document.getElementById('root')!).render(
     </AppProviders>
   </StrictMode>,
 );
+
+// Hand over from the native splash once the first frame is on screen.
+requestAnimationFrame(() => hideSplash());

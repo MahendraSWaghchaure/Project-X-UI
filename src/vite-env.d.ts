@@ -3,6 +3,12 @@
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_WS_BASE_URL?: string;
+  /** "true" only in app builds that ship android/app/google-services.json - see src/lib/native.ts. */
+  readonly VITE_ENABLE_PUSH?: string;
+  /** Sentry DSN; error reporting is off when unset. */
+  readonly VITE_SENTRY_DSN?: string;
+  /** Release name sent with error reports, e.g. the git sha or app version. */
+  readonly VITE_APP_RELEASE?: string;
 }
 
 interface ImportMeta {

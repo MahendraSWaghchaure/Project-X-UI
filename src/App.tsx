@@ -5,6 +5,8 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { Toaster } from '@/components/ui/Toaster';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
+import { isNativeApp } from '@/lib/native';
+import { useDashboardPath } from '@/components/layout/navConfig';
 
 import { HomePage } from '@/features/public/HomePage';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -126,6 +128,12 @@ const ParentPaymentsPage = lazy(() =>
   import('@/features/parent/PaymentsPage').then((m) => ({ default: m.ParentPaymentsPage })),
 );
 
+/** The app has no marketing home page: it opens straight on the user's dashboard, or on sign-in. */
+function NativeEntry() {
+  const dashboardPath = useDashboardPath();
+  return <Navigate to={dashboardPath ?? '/login'} replace />;
+}
+
 function PageLoading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
@@ -145,7 +153,7 @@ export default function App() {
       <Suspense fallback={<PageLoading />}>
         <Routes>
           {/* Public */}
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={isNativeApp ? <NativeEntry /> : <HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/vision" element={<VisionPage />} />
           <Route path="/benefits" element={<BenefitsPage />} />
