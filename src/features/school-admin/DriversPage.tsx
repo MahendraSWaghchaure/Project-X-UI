@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { newPasswordSchema } from '@/lib/passwordRules';
 import { useTranslation } from 'react-i18next';
 import { UserRound } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -40,7 +41,7 @@ const createSchema = z.object({
   firstName: z.string().min(1, 'validation.required'),
   lastName: z.string().min(1, 'validation.required'),
   email: z.string().email('validation.email'),
-  password: z.string().min(8, 'validation.passwordMin'),
+  password: newPasswordSchema,
   phone: phoneSchema,
   address: z.string().optional(),
   licenseNumber: z.string().min(1, 'validation.required'),
@@ -120,7 +121,7 @@ function DriverFormModal({ open, onClose, schoolId, driver }: { open: boolean; o
         {!editing && (
           <>
             <Input label={t('common.email')} type="email" required error={err(errors.email?.message)} {...register('email')} />
-            <PasswordInput label={t('drivers.tempPassword')} required error={err(errors.password?.message)} {...register('password')} />
+            <PasswordInput hint={t('validation.passwordHint')} label={t('drivers.tempPassword')} required error={err(errors.password?.message)} {...register('password')} />
           </>
         )}
         <Input label={t('common.phone')} required error={err(errors.phone?.message)} {...register('phone')} />

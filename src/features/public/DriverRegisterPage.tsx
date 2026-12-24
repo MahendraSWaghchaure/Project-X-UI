@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { newPasswordSchema } from '@/lib/passwordRules';
 import { useMutation } from '@tanstack/react-query';
 import { selfRegisterDriver } from '@/lib/api/drivers';
 import { backendErrorMessage } from '@/lib/errorMessage';
@@ -19,7 +20,7 @@ const schema = z.object({
   firstName: z.string().min(1, 'validation.required'),
   lastName: z.string().min(1, 'validation.required'),
   email: z.string().email('validation.email'),
-  password: z.string().min(8, 'validation.passwordMin'),
+  password: newPasswordSchema,
   phone: phoneSchema,
   licenseNumber: z.string().min(1, 'validation.required'),
   licenseExpiry: z.string().optional(),
@@ -88,7 +89,7 @@ export function DriverRegisterPage() {
             <Input label={t('common.firstName')} required error={err(errors.firstName?.message)} {...register('firstName')} />
             <Input label={t('common.lastName')} required error={err(errors.lastName?.message)} {...register('lastName')} />
             <Input label={t('common.email')} type="email" required error={err(errors.email?.message)} {...register('email')} />
-            <PasswordInput label={t('common.password')} required error={err(errors.password?.message)} {...register('password')} />
+            <PasswordInput hint={t('validation.passwordHint')} label={t('common.password')} required error={err(errors.password?.message)} {...register('password')} />
             <Input label={t('common.phone')} required error={err(errors.phone?.message)} {...register('phone')} />
             <Input label={t('driverRegister.licenseNumber')} required error={err(errors.licenseNumber?.message)} {...register('licenseNumber')} />
             <Input label={t('driverRegister.licenseExpiry')} type="date" {...register('licenseExpiry')} />

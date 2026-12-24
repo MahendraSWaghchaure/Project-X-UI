@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { newPasswordSchema } from '@/lib/passwordRules';
 import { resetPassword } from '@/lib/api/auth';
 import { Button } from '@/components/ui/Button';
 import { PasswordInput } from '@/components/ui/PasswordInput';
@@ -12,7 +13,7 @@ import { Logo } from '@/components/ui/Logo';
 
 const schema = z
   .object({
-    newPassword: z.string().min(8, 'auth.passwordAtLeast8'),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
@@ -54,6 +55,7 @@ export function ResetPasswordPage() {
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <PasswordInput
+              hint={t('validation.passwordHint')}
               label={t('auth.newPassword')}
               required
               error={err(errors.newPassword?.message)}
