@@ -243,6 +243,7 @@ export const enAttendance = {
     gender: 'Gender',
     contactConsent: 'Contact consent',
     attendanceHistory: 'Attendance history',
+    tabs: { label: 'Student records', attendance: 'Attendance', marks: 'Marks', comments: 'Comments' },
     shareWithParent: 'Share this comment with the parent',
     sharedWithParent: 'Shared with parent',
     staffOnly: 'Staff only',

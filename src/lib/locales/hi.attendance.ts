@@ -247,6 +247,7 @@ export const hiAttendance: Translations<typeof enAttendance> = {
     gender: 'लिंग',
     contactConsent: 'संपर्क की सहमति',
     attendanceHistory: 'उपस्थिति का इतिहास',
+    tabs: { label: 'छात्र रिकॉर्ड', attendance: 'उपस्थिति', marks: 'अंक', comments: 'टिप्पणियाँ' },
     shareWithParent: 'यह टिप्पणी अभिभावक के साथ साझा करें',
     sharedWithParent: 'अभिभावक के साथ साझा',
     staffOnly: 'केवल स्टाफ़',
