@@ -26,6 +26,9 @@ const DriverRegisterPage = lazy(() =>
   import('@/features/public/DriverRegisterPage').then((m) => ({ default: m.DriverRegisterPage })),
 );
 const RegisterPage = lazy(() => import('@/features/onboarding/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ParentRegisterPage = lazy(() =>
+  import('@/features/onboarding/parent/ParentRegisterPage').then((m) => ({ default: m.ParentRegisterPage })),
+);
 const InviteOnlyPage = lazy(() => import('@/features/onboarding/InviteOnlyPage').then((m) => ({ default: m.InviteOnlyPage })));
 const SchoolEnquiryPage = lazy(() =>
   import('@/features/onboarding/SchoolEnquiryPage').then((m) => ({ default: m.SchoolEnquiryPage })),
@@ -179,8 +182,8 @@ export default function App() {
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
           <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/register/parent" element={<InviteOnlyPage audience="parent" />} />
-          <Route path="/register/staff" element={<InviteOnlyPage audience="staff" />} />
+          <Route path="/register/parent" element={<ParentRegisterPage />} />
+          <Route path="/register/staff" element={<InviteOnlyPage />} />
           <Route path="/register/school" element={<SchoolEnquiryPage />} />
           <Route path="/driver/register" element={<DriverRegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />

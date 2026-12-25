@@ -5,13 +5,13 @@ import { OnboardingLayout } from './OnboardingLayout';
 
 const STEPS = ['ask', 'open', 'password'] as const;
 
-/** Parents and school staff cannot create an account by themselves: this explains how the school's invite works. */
-export function InviteOnlyPage({ audience }: { audience: 'parent' | 'staff' }) {
+/** School staff cannot create an account by themselves: this explains how the school's invite works. */
+export function InviteOnlyPage() {
   const { t } = useTranslation();
   return (
     <OnboardingLayout
-      title={t(`onboarding.invite.${audience}.title`)}
-      subtitle={t(`onboarding.invite.${audience}.subtitle`)}
+      title={t('onboarding.invite.title')}
+      subtitle={t('onboarding.invite.subtitle')}
       backTo="/register"
     >
       <Card>
@@ -22,7 +22,7 @@ export function InviteOnlyPage({ audience }: { audience: 'parent' | 'staff' }) {
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-text">
                   {index + 1}
                 </span>
-                {t(step === 'ask' ? `onboarding.invite.${audience}.ask` : `onboarding.invite.${step}`)}
+                {t(`onboarding.invite.${step}`)}
               </li>
             ))}
           </ol>

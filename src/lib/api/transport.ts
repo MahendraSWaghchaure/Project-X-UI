@@ -1,7 +1,7 @@
 import { apiClient, unwrap } from '@/lib/apiClient';
 import type { ApiResponse, PageResponse } from '@/types/api';
 import type { Driver, DriverVerificationStatus } from '@/types/people';
-import type { TransportApproval, TransportRequest, TransportRequestStatus, VehicleInspection } from '@/types/transport';
+import type { MyTransportRequest, TransportApproval, TransportRequest, TransportRequestStatus, VehicleInspection } from '@/types/transport';
 
 interface ListParams {
   status?: TransportRequestStatus;
@@ -25,6 +25,20 @@ export function listSchoolTransportRequests(schoolId: number, params: ListParams
   return apiClient
     .get<ApiResponse<PageResponse<TransportRequest>>>(`/schools/${schoolId}/transport-requests`, { params })
     .then(unwrap);
+}
+
+export function chooseTransportRoute(schoolId: number, requestId: number, routeId: number, routeStopId: number): Promise<TransportRequest> {
+  return apiClient
+    .post<ApiResponse<TransportRequest>>(`/schools/${schoolId}/transport-requests/${requestId}/route`, { routeId, routeStopId })
+    .then(unwrap);
+}
+
+export function listMyTransportRequests(): Promise<MyTransportRequest[]> {
+  return apiClient.get<ApiResponse<MyTransportRequest[]>>('/parents/me/transport-requests').then(unwrap);
+}
+
+export function cancelMyTransportRequest(requestId: number): Promise<MyTransportRequest> {
+  return apiClient.post<ApiResponse<MyTransportRequest>>(`/parents/me/transport-requests/${requestId}/cancel`, {}).then(unwrap);
 }
 
 export function approveTransportRequestAsSchool(schoolId: number, requestId: number): Promise<TransportApproval> {

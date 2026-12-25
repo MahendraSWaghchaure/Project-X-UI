@@ -6,7 +6,6 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { submitInquiry } from '@/lib/api/inquiries';
 import { useAuthStore } from '@/lib/authStore';
 import { LoginPage } from '@/features/auth/LoginPage';
-import { InviteOnlyPage } from './InviteOnlyPage';
 import { RegisterPage } from './RegisterPage';
 import { SchoolEnquiryPage } from './SchoolEnquiryPage';
 import { WelcomePage } from './WelcomePage';
@@ -25,7 +24,6 @@ function renderAt(path: string) {
           <Route path="/" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/register/parent" element={<InviteOnlyPage audience="parent" />} />
           <Route path="/register/school" element={<SchoolEnquiryPage />} />
           <Route path="*" element={<CurrentPath />} />
         </Routes>

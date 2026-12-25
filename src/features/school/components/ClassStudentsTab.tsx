@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Search, Upload, UserPlus, Users } from 'lucide-react';
 import { listStudents } from '@/lib/api/attendance';
 import { useAuthStore } from '@/lib/authStore';
+import { useDebounced } from '@/lib/useDebounced';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -16,15 +17,6 @@ import { StudentFormModal } from './StudentFormModal';
 import { SubscriptionBadge } from './SubscriptionBadge';
 
 const PAGE_SIZE = 20;
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = window.setTimeout(() => setDebounced(value), ms);
-    return () => window.clearTimeout(id);
-  }, [value, ms]);
-  return debounced;
-}
 
 /**
  * Students of one classroom. The name links to the student detail page. School admins can add/import students

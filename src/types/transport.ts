@@ -1,4 +1,15 @@
-export type TransportRequestStatus = 'PENDING_PLATFORM' | 'PENDING_SCHOOL' | 'APPROVED' | 'REJECTED';
+export type TransportRequestStatus =
+  | 'NEEDS_ROUTE'
+  | 'PENDING_PLATFORM'
+  | 'PENDING_SCHOOL'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'CANCELLED';
+
+/** Still waiting for somebody to act. */
+export function isOpenTransportRequest(status: TransportRequestStatus): boolean {
+  return status === 'NEEDS_ROUTE' || status === 'PENDING_PLATFORM' || status === 'PENDING_SCHOOL';
+}
 
 export type TransportBlocker =
   | 'ROUTE_INACTIVE'
@@ -22,8 +33,9 @@ export interface TransportRequest {
   classroomName: string | null;
   guardianName: string;
   guardianEmail: string;
-  routeId: number;
-  routeName: string;
+  /** Null while a parent’s request waits for the school to choose a route. */
+  routeId: number | null;
+  routeName: string | null;
   stopName: string | null;
   vehicleId: number | null;
   vehicleRegistrationNumber: string | null;
@@ -37,6 +49,22 @@ export interface TransportRequest {
   createdAt: string;
   platformDecidedAt: string | null;
   schoolDecidedAt: string | null;
+  source: 'SCHOOL' | 'PARENT';
+  parentNote: string | null;
+  /** Only sent to the school, for a request made by a parent. */
+  homeAddress: string | null;
+  homeLatitude: number | null;
+  homeLongitude: number | null;
+}
+
+/** What a parent sees of their own request. */
+export interface MyTransportRequest {
+  id: number;
+  status: TransportRequestStatus;
+  studentName: string;
+  schoolName: string;
+  rejectionReason: string | null;
+  createdAt: string;
 }
 
 export interface TransportApproval {

@@ -2,34 +2,30 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { listRoutes } from '@/lib/api/routes';
 import { createTransportRequest, listSchoolTransportRequests } from '@/lib/api/transport';
 import { backendErrorMessage } from '@/lib/errorMessage';
 import { toast } from '@/lib/toastStore';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { Select } from '@/components/ui/Select';
 import type { Student } from '@/types/attendance';
+import { isOpenTransportRequest } from '@/types/transport';
+import { RouteStopFields, type RouteStopChoice } from './RouteStopFields';
 import { TransportStatusBadge } from './TransportRequestCard';
 import { TRANSPORT_REQUESTS_KEY } from './TransportRequestList';
 
 function AddToTransportModal({ schoolId, student, onClose }: { schoolId: number; student: Student; onClose: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [routeId, setRouteId] = useState('');
-  const [stopId, setStopId] = useState('');
+  const [choice, setChoice] = useState<RouteStopChoice>({ routeId: '', stopId: '' });
   const [email, setEmail] = useState(student.guardianEmail ?? '');
-  const { data: routes, isLoading, isError } = useQuery({ queryKey: ['routes', schoolId], queryFn: () => listRoutes(schoolId) });
-  const usable = routes?.filter((r) => r.active && r.stops.length > 0) ?? [];
-  const stops = usable.find((r) => String(r.id) === routeId)?.stops ?? [];
 
   const mutation = useMutation({
     mutationFn: () =>
       createTransportRequest(schoolId, {
         studentId: student.id,
-        routeId: Number(routeId),
-        routeStopId: Number(stopId),
+        routeId: Number(choice.routeId),
+        routeStopId: Number(choice.stopId),
         guardianEmail: email.trim(),
       }),
     onSuccess: () => {
@@ -42,68 +38,27 @@ function AddToTransportModal({ schoolId, student, onClose }: { schoolId: number;
 
   return (
     <Modal open onClose={onClose} title={t('transportRequest.add.title', { name: student.firstName })}>
-      {isError ? (
-        <p className="text-sm text-alert-700">{t('transportRequest.add.routesFailed')}</p>
-      ) : !isLoading && usable.length === 0 ? (
-        <p className="text-sm text-slate-700">
-          {t('transportRequest.add.noRoutes')}{' '}
-          <Link to="/school-admin/routes" className="font-semibold text-primary-text hover:underline">
-            {t('transportRequest.add.goToRoutes')}
-          </Link>
-        </p>
-      ) : (
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            mutation.mutate();
-          }}
-        >
-          <p className="text-sm text-slate-600">{t('transportRequest.add.help')}</p>
-          <Select
-            label={t('transportRequest.add.route')}
-            required
-            disabled={isLoading}
-            value={routeId}
-            onChange={(e) => {
-              setRouteId(e.target.value);
-              setStopId('');
-            }}
-          >
-            <option value="">{t('transportRequest.add.chooseRoute')}</option>
-            {usable.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            label={t('transportRequest.add.stop')}
-            required
-            disabled={!routeId}
-            value={stopId}
-            onChange={(e) => setStopId(e.target.value)}
-          >
-            <option value="">{t('transportRequest.add.chooseStop')}</option>
-            {stops.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </Select>
-          <Input
-            label={t('transportRequest.add.email')}
-            type="email"
-            required
-            hint={t('transportRequest.add.emailHint')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Button type="submit" isLoading={mutation.isPending} disabled={!routeId || !stopId || !email.trim()}>
-            {t('transportRequest.add.submit')}
-          </Button>
-        </form>
-      )}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          mutation.mutate();
+        }}
+      >
+        <p className="text-sm text-slate-600">{t('transportRequest.add.help')}</p>
+        <RouteStopFields schoolId={schoolId} value={choice} onChange={setChoice} />
+        <Input
+          label={t('transportRequest.add.email')}
+          type="email"
+          required
+          hint={t('transportRequest.add.emailHint')}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Button type="submit" isLoading={mutation.isPending} disabled={!choice.routeId || !choice.stopId || !email.trim()}>
+          {t('transportRequest.add.submit')}
+        </Button>
+      </form>
     </Modal>
   );
 }
@@ -117,14 +72,14 @@ export function AddToTransport({ schoolId, student }: { schoolId: number; studen
     queryFn: () => listSchoolTransportRequests(schoolId, { studentId: student.id, size: 1 }),
   });
   const latest = data?.content[0];
-  const pending = latest?.status === 'PENDING_PLATFORM' || latest?.status === 'PENDING_SCHOOL';
+  const pending = latest !== undefined && isOpenTransportRequest(latest.status);
 
   return (
     <div className="flex flex-col items-start gap-3">
       {latest && latest.status !== 'APPROVED' && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
           <TransportStatusBadge status={latest.status} />
-          {latest.rejectionReason ?? `${latest.routeName}${latest.stopName ? ` · ${latest.stopName}` : ''}`}
+          {latest.rejectionReason ?? [latest.routeName, latest.stopName].filter(Boolean).join(' · ')}
         </div>
       )}
       {isError && <p className="text-sm text-alert-700">{t('transportRequest.loadFailed')}</p>}

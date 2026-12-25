@@ -7,15 +7,17 @@ import { formatDate, useIntlLocale } from '@/lib/format';
 import type { TransportRequest, TransportRequestStatus } from '@/types/transport';
 
 const STATUS_TONE: Record<TransportRequestStatus, BadgeTone> = {
+  NEEDS_ROUTE: 'warning',
   PENDING_PLATFORM: 'warning',
   PENDING_SCHOOL: 'info',
   APPROVED: 'success',
   REJECTED: 'danger',
+  CANCELLED: 'neutral',
 };
 
-export function TransportStatusBadge({ status }: { status: TransportRequestStatus }) {
+export function TransportStatusBadge({ status, label }: { status: TransportRequestStatus; label?: string }) {
   const { t } = useTranslation();
-  return <Badge tone={STATUS_TONE[status]}>{t(`transportRequest.status.${status}`)}</Badge>;
+  return <Badge tone={STATUS_TONE[status]}>{label ?? t(`transportRequest.status.${status}`)}</Badge>;
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -38,7 +40,7 @@ interface TransportRequestCardProps {
 export function TransportRequestCard({ request, showSchool, actions }: TransportRequestCardProps) {
   const { t } = useTranslation();
   const locale = useIntlLocale();
-  const open = request.status === 'PENDING_PLATFORM' || request.status === 'PENDING_SCHOOL';
+  const checked = request.status === 'PENDING_PLATFORM' || request.status === 'PENDING_SCHOOL';
   const expiry = (date: string | null) => (date ? ` · ${t('transportRequest.validUntil', { date: formatDate(date, locale) })}` : '');
 
   return (
@@ -69,7 +71,14 @@ export function TransportRequestCard({ request, showSchool, actions }: Transport
             <span className="block text-slate-500">{request.guardianEmail}</span>
           </Field>
         </dl>
-        {open &&
+        {request.source === 'PARENT' && (
+          <p className="break-words text-sm text-slate-700">
+            {t('transportRequest.fromParent')}
+            {request.homeAddress && <span className="block">{t('transportRequest.home', { address: request.homeAddress })}</span>}
+            {request.parentNote && <span className="block">{t('transportRequest.note', { note: request.parentNote })}</span>}
+          </p>
+        )}
+        {checked &&
           (request.blockers.length === 0 ? (
             <p className="flex items-center gap-2 text-sm text-safe-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />

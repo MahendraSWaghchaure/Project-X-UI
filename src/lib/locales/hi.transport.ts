@@ -9,10 +9,12 @@ export const hiTransport: Translations<typeof enTransport> = {
     platformSubtitle: 'बस की जांच और ड्राइवर के दस्तावेज़ देखें। आपके बाद स्कूल अंतिम मंज़ूरी देता है।',
     filter: 'बस के अनुरोध फ़िल्टर करें',
     status: {
+      NEEDS_ROUTE: 'रूट चुनना बाकी',
       PENDING_PLATFORM: 'Sunju की मंज़ूरी बाकी',
       PENDING_SCHOOL: 'स्कूल की मंज़ूरी बाकी',
       APPROVED: 'मंज़ूर',
       REJECTED: 'अस्वीकृत',
+      CANCELLED: 'अभिभावक ने रद्द किया',
     },
     blocker: {
       ROUTE_INACTIVE: 'यह रूट अभी नहीं चल रहा है',
@@ -55,6 +57,15 @@ export const hiTransport: Translations<typeof enTransport> = {
     loadFailed: 'बस के अनुरोध लोड नहीं हो सके',
     tryAgain: 'फिर कोशिश करें',
     empty: 'यहां कोई अनुरोध नहीं है',
+    fromParent: 'यह अनुरोध अभिभावक ने ऐप में किया है।',
+    home: 'घर: {{address}}',
+    note: 'टिप्पणी: {{note}}',
+    chooseRoute: {
+      button: 'रूट चुनें',
+      title: '{{name}} के लिए रूट चुनें',
+      stopDistance: '{{stop}} (घर से {{km}} किमी)',
+      submit: 'जांच के लिए Sunju को भेजें',
+    },
     add: {
       button: 'स्कूल परिवहन में जोड़ें',
       title: '{{name}} को स्कूल परिवहन में जोड़ें',
@@ -85,6 +96,31 @@ export const hiTransport: Translations<typeof enTransport> = {
       save: 'जांच सहेजें',
       saved: 'जांच सहेजी गई',
       failed: 'जांच सहेजी नहीं जा सकी',
+    },
+  },
+  parentHelp: {
+    title: 'पंजीकरण में मदद चाहने वाले अभिभावक',
+    help: 'इनका नंबर किसी विद्यार्थी से नहीं मिला। पहले पहचान की पुष्टि करें, फिर विद्यार्थी के रिकॉर्ड में नंबर ठीक करें।',
+    done: 'हो गया',
+    loadFailed: 'अभिभावकों के संदेश लोड नहीं हो सके',
+  },
+  myTransport: {
+    title: 'आपके बस के अनुरोध',
+    withSchool: 'स्कूल के पास है',
+    next: {
+      NEEDS_ROUTE: 'स्कूल बस और स्टॉप चुन रहा है।',
+      PENDING_PLATFORM: 'Sunju बस और ड्राइवर की जांच कर रहा है।',
+      PENDING_SCHOOL: 'स्कूल अंतिम मंज़ूरी दे रहा है।',
+    },
+    cancel: 'अनुरोध रद्द करें',
+    cancelled: 'अनुरोध रद्द किया गया',
+  },
+  parentApp: {
+    notificationTemplate: {
+      transport: {
+        APPROVED: 'बस का अनुरोध मंज़ूर हुआ',
+        REJECTED: 'बस का अनुरोध मंज़ूर नहीं हुआ',
+      },
     },
   },
   privateDrivers: {

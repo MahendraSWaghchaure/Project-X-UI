@@ -11,6 +11,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { MyTransportRequests } from '@/features/transport/MyTransportRequests';
 import { RideEtaCard } from './RideEtaCard';
 
 function greetingKey(): 'morning' | 'afternoon' | 'evening' {
@@ -79,6 +80,8 @@ export function ParentDashboardPage() {
         </p>
         <h1 className="mt-1 text-2xl font-bold">{heroSubtitle}</h1>
       </div>
+
+      <MyTransportRequests />
 
       {activeChildren.some((c) => c.routeId) && (
         <div className="grid gap-4 md:grid-cols-2">

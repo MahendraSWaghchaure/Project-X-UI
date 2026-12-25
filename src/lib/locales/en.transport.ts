@@ -6,10 +6,12 @@ export const enTransport = {
     platformSubtitle: 'Check the bus inspection and the driver’s documents. The school gives the final approval after you.',
     filter: 'Filter bus requests',
     status: {
+      NEEDS_ROUTE: 'Route to choose',
       PENDING_PLATFORM: 'Waiting for Sunju',
       PENDING_SCHOOL: 'Waiting for school',
       APPROVED: 'Approved',
       REJECTED: 'Rejected',
+      CANCELLED: 'Cancelled by parent',
     },
     blocker: {
       ROUTE_INACTIVE: 'This route is not running',
@@ -52,6 +54,15 @@ export const enTransport = {
     loadFailed: 'Could not load bus requests',
     tryAgain: 'Try again',
     empty: 'No requests here',
+    fromParent: 'The parent asked for this in the app.',
+    home: 'Home: {{address}}',
+    note: 'Note: {{note}}',
+    chooseRoute: {
+      button: 'Choose route',
+      title: 'Choose a route for {{name}}',
+      stopDistance: '{{stop}} ({{km}} km from home)',
+      submit: 'Send to Sunju for checking',
+    },
     add: {
       button: 'Add to school transport',
       title: 'Add {{name}} to school transport',
@@ -82,6 +93,31 @@ export const enTransport = {
       save: 'Save inspection',
       saved: 'Inspection saved',
       failed: 'Could not save the inspection',
+    },
+  },
+  parentHelp: {
+    title: 'Parents who need help registering',
+    help: 'Their number did not match a student. Check who they are, then correct the number on the student’s record.',
+    done: 'Done',
+    loadFailed: 'Could not load messages from parents',
+  },
+  myTransport: {
+    title: 'Your bus requests',
+    withSchool: 'Waiting for school',
+    next: {
+      NEEDS_ROUTE: 'The school is choosing a bus and stop.',
+      PENDING_PLATFORM: 'Sunju is checking the bus and driver.',
+      PENDING_SCHOOL: 'The school is giving the final approval.',
+    },
+    cancel: 'Cancel request',
+    cancelled: 'Request cancelled',
+  },
+  parentApp: {
+    notificationTemplate: {
+      transport: {
+        APPROVED: 'Bus request approved',
+        REJECTED: 'Bus request not approved',
+      },
     },
   },
   privateDrivers: {

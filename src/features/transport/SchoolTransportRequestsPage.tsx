@@ -9,7 +9,9 @@ import { toast } from '@/lib/toastStore';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { PageHeader } from '@/components/ui/PageHeader';
-import type { TransportApproval, TransportRequest } from '@/types/transport';
+import { isOpenTransportRequest, type TransportApproval, type TransportRequest } from '@/types/transport';
+import { ChooseRouteModal } from './ChooseRouteModal';
+import { ParentHelpRequests } from './ParentHelpRequests';
 import { ReasonModal } from './ReasonModal';
 import { TRANSPORT_REQUESTS_KEY, TransportRequestList } from './TransportRequestList';
 
@@ -50,6 +52,7 @@ export function SchoolTransportRequestsPage() {
   const schoolId = useAuthStore((s) => s.schoolId)!;
   const queryClient = useQueryClient();
   const [approval, setApproval] = useState<TransportApproval | null>(null);
+  const [choosing, setChoosing] = useState<TransportRequest | null>(null);
   const [rejecting, setRejecting] = useState<TransportRequest | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: [TRANSPORT_REQUESTS_KEY] });
 
@@ -77,13 +80,17 @@ export function SchoolTransportRequestsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('transportRequest.title')} subtitle={t('transportRequest.schoolSubtitle')} />
+      <ParentHelpRequests schoolId={schoolId} />
       <TransportRequestList
-        statuses={['PENDING_SCHOOL', 'PENDING_PLATFORM', 'APPROVED', 'REJECTED']}
+        statuses={['PENDING_SCHOOL', 'NEEDS_ROUTE', 'PENDING_PLATFORM', 'APPROVED', 'REJECTED', 'CANCELLED']}
         scope={schoolId}
         fetchPage={(params) => listSchoolTransportRequests(schoolId, params)}
         renderActions={(request) =>
-          (request.status === 'PENDING_SCHOOL' || request.status === 'PENDING_PLATFORM') && (
+          isOpenTransportRequest(request.status) && (
             <>
+              {request.status === 'NEEDS_ROUTE' && (
+                <Button onClick={() => setChoosing(request)}>{t('transportRequest.chooseRoute.button')}</Button>
+              )}
               {request.status === 'PENDING_SCHOOL' && (
                 <Button
                   disabled={request.blockers.length > 0}
@@ -94,13 +101,14 @@ export function SchoolTransportRequestsPage() {
                 </Button>
               )}
               <Button variant="secondary" onClick={() => setRejecting(request)}>
-                {t(request.status === 'PENDING_SCHOOL' ? 'transportRequest.reject' : 'transportRequest.withdraw')}
+                {t(request.status === 'PENDING_PLATFORM' ? 'transportRequest.withdraw' : 'transportRequest.reject')}
               </Button>
             </>
           )
         }
       />
       {approval && <ApprovedModal approval={approval} onClose={() => setApproval(null)} />}
+      {choosing && <ChooseRouteModal request={choosing} onClose={() => setChoosing(null)} />}
       {rejecting && (
         <ReasonModal
           title={t('transportRequest.rejectTitle', { name: rejecting.studentName })}

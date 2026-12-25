@@ -63,6 +63,7 @@ export function InspectionModal({ vehicleId, registrationNumber, onClose, onSave
     >
       <div className="flex flex-col gap-4">
         <Select
+          className="w-full"
           label={t('transportRequest.inspection.result')}
           value={passed ? 'pass' : 'fail'}
           onChange={(e) => setPassed(e.target.value === 'pass')}
