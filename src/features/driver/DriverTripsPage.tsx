@@ -18,6 +18,7 @@ import { toast } from '@/lib/toastStore';
 import { todayLocal } from '@/lib/dates';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
+import { HoldToConfirmButton } from '@/components/ui/HoldToConfirmButton';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -123,20 +124,18 @@ function TripCard({ trip, hero }: { trip: Trip; hero: boolean }) {
           <>
             <LocationSharingStatus tripId={trip.id} />
             <ActiveTripPanel trip={trip} />
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+            <div className="grid grid-cols-2 items-start gap-3 border-t border-slate-100 pt-4">
               <Button size="lg" isLoading={completeMutation.isPending} onClick={() => completeMutation.mutate()}>
                 {t('driver.completeTrip')}
               </Button>
-              <Button
-                variant="danger"
-                size="lg"
+              <HoldToConfirmButton
+                hint={t('driver.sosHoldHint')}
+                holdingLabel={t('driver.sosHolding')}
                 isLoading={sosMutation.isPending}
-                onClick={() => {
-                  if (window.confirm(t('driver.sosConfirm'))) sosMutation.mutate();
-                }}
+                onConfirm={() => sosMutation.mutate()}
               >
                 {t('driver.sos')}
-              </Button>
+              </HoldToConfirmButton>
             </div>
           </>
         )}
