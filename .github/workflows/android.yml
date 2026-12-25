@@ -69,13 +69,13 @@ jobs:
           ./gradlew assembleRelease bundleRelease -PversionCode=$((100 + GITHUB_RUN_NUMBER)) --no-daemon
           rm -f "$RUNNER_TEMP/upload.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sunju-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: env.HAS_SIGNING == 'true'
         with:
           name: sunju-release
