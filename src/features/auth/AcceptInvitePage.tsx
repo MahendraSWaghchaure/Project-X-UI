@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
+import { DASHBOARD_PATH_BY_ROLE } from '@/components/layout/navConfig';
 
 const schema = z
   .object({
@@ -42,7 +43,8 @@ export function AcceptInvitePage() {
     try {
       const tokens = await acceptInvitation(token, values.newPassword);
       setSession(tokens);
-      navigate('/parent/complete-profile');
+      // Only a parent has a profile to complete (home address, for the bus route); everyone else starts on their dashboard.
+      navigate(tokens.role === 'PARENT' ? '/parent/complete-profile' : DASHBOARD_PATH_BY_ROLE[tokens.role]);
     } catch {
       setServerError(t('auth.accept.invalid'));
     }
