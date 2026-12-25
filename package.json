@@ -21,7 +21,7 @@
     "@capacitor/push-notifications": "^8.1.4",
     "@capacitor/splash-screen": "^8.0.3",
     "@capacitor/status-bar": "^8.0.5",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.24",
     "@sentry/react": "^10.78.2",
     "@stomp/stompjs": "^7.0.0",
     "@tanstack/react-query": "^5.60.0",
