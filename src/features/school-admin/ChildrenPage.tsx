@@ -16,6 +16,7 @@ import { deactivateParent, inviteParent, listParentsForSchool } from '@/lib/api/
 import { useAuthStore } from '@/lib/authStore';
 import { toast } from '@/lib/toastStore';
 import { backendErrorMessage } from '@/lib/errorMessage';
+import { buildInviteLink } from '@/lib/inviteLink';
 import { CLASS_LEVELS, BLOOD_TYPES, combineClassSection, splitClassSection } from '@/lib/childFields';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -190,7 +191,7 @@ export function ChildrenPage() {
   const inviteMutation = useMutation({
     mutationFn: (values: InviteFormValues) => inviteParent(schoolId!, values.email, values.phone),
     onSuccess: (response) => {
-      setInviteLink(`${window.location.origin}/accept-invite/${response.inviteToken}`);
+      setInviteLink(buildInviteLink(response.inviteToken));
       queryClient.invalidateQueries({ queryKey: ['parents', schoolId] });
       reset();
       toast.success(t('schoolRiders.inviteCreated'));

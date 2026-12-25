@@ -35,6 +35,8 @@ const activeDriver: Driver = {
   employmentStatus: 'ACTIVE',
   verificationStatus: 'PENDING',
   verifiedAt: null,
+  selfRegistered: false,
+  platformVerified: false,
 };
 
 const independentDriver: Driver = {
@@ -44,6 +46,8 @@ const independentDriver: Driver = {
   firstName: 'Suresh',
   lastName: 'Kumar',
   vehicleId: 9,
+  selfRegistered: true,
+  platformVerified: true,
 };
 
 function renderPage() {
@@ -122,6 +126,24 @@ describe('DriversPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
 
     await waitFor(() => expect(drivers.claimDriver).toHaveBeenCalledWith(4, 2));
+  });
+
+  it('cannot hire a private driver before the platform has checked their documents', async () => {
+    const drivers = await import('@/lib/api/drivers');
+    vi.mocked(drivers.listIndependentDrivers).mockResolvedValue([{ ...independentDriver, platformVerified: false }]);
+    renderPage();
+
+    expect(await screen.findByText(/still checking this driver/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hire' })).toBeDisabled();
+  });
+
+  it('leaves verifying a hired private driver to the platform', async () => {
+    const drivers = await import('@/lib/api/drivers');
+    vi.mocked(drivers.listDrivers).mockResolvedValue([{ ...activeDriver, selfRegistered: true }]);
+    renderPage();
+    await screen.findByText('Ramesh Patil');
+
+    expect(screen.queryByRole('button', { name: 'Mark verified' })).not.toBeInTheDocument();
   });
 
   it('opens an edit form pre-filled with the driver’s details', async () => {

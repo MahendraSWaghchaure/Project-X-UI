@@ -99,6 +99,16 @@ const SchoolAdminGrievancesPage = lazy(() =>
   import('@/features/school-admin/GrievancesPage').then((m) => ({ default: m.GrievancesPage })),
 );
 
+const SchoolTransportRequestsPage = lazy(() =>
+  import('@/features/transport/SchoolTransportRequestsPage').then((m) => ({ default: m.SchoolTransportRequestsPage })),
+);
+const PlatformTransportRequestsPage = lazy(() =>
+  import('@/features/transport/PlatformTransportRequestsPage').then((m) => ({ default: m.PlatformTransportRequestsPage })),
+);
+const PrivateDriversPage = lazy(() =>
+  import('@/features/transport/PrivateDriversPage').then((m) => ({ default: m.PrivateDriversPage })),
+);
+
 const DriverDashboardPage = lazy(() =>
   import('@/features/driver/DashboardPage').then((m) => ({ default: m.DriverDashboardPage })),
 );
@@ -183,6 +193,8 @@ export default function App() {
               <Route path="/platform-admin/payments" element={<PlatformAdminPaymentsPage />} />
               <Route path="/platform-admin/leads" element={<LeadsPage />} />
               <Route path="/platform-admin/inquiries" element={<InquiriesPage />} />
+              <Route path="/platform-admin/transport-requests" element={<PlatformTransportRequestsPage />} />
+              <Route path="/platform-admin/private-drivers" element={<PrivateDriversPage />} />
               <Route path="/platform-admin/users/:userId" element={<ComplainantPage backTo="/platform-admin/grievances" />} />
             </Route>
           </Route>
@@ -221,6 +233,7 @@ export default function App() {
               <Route path="/school-admin/routes" element={<SchoolAdminRoutesPage />} />
               <Route path="/school-admin/children" element={<SchoolAdminChildrenPage />} />
               <Route path="/school-admin/students/directory" element={<StudentsDirectoryPage />} />
+              <Route path="/school-admin/transport-requests" element={<SchoolTransportRequestsPage />} />
               <Route path="/school-admin/trips" element={<TripsPage />} />
               <Route path="/school-admin/grievances" element={<SchoolAdminGrievancesPage />} />
               <Route path="/school-admin/attendance/corrections" element={<CorrectionRequestsPage />} />

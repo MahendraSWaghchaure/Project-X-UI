@@ -85,7 +85,7 @@ export const hiCommon: Translations<typeof enCommon> = {
     vehicleType: { VAN: 'वैन', BUS: 'बस' },
     ownershipType: { SCHOOL: 'स्कूल का वाहन', PRIVATE: 'निजी वाहन' },
     employmentStatus: { ACTIVE: 'सक्रिय', ON_LEAVE: 'छुट्टी पर', SUSPENDED: 'निलंबित', TERMINATED: 'सेवा समाप्त' },
-    verificationStatus: { PENDING: 'लंबित', VERIFIED: 'सत्यापित', REJECTED: 'अस्वीकृत' },
+    verificationStatus: { PENDING: 'लंबित', VERIFIED: 'सत्यापित', REJECTED: 'अस्वीकृत', LICENSE_EXPIRED: 'लाइसेंस की अवधि समाप्त' },
     grievanceStatus: { OPEN: 'खुली', IN_PROGRESS: 'प्रक्रिया में', RESOLVED: 'हल हुई', REJECTED: 'अस्वीकृत' },
     grievanceType: {
       VEHICLE_CONDITION: 'वाहन की हालत',

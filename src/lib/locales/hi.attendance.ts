@@ -10,6 +10,8 @@ export const hiAttendance: Translations<typeof enAttendance> = {
     grievances: 'शिकायतें',
     payments: 'भुगतान',
     inquiries: 'पूछताछ',
+    transportRequests: 'बस के अनुरोध',
+    privateDrivers: 'निजी ड्राइवर',
     vehicles: 'वाहन',
     drivers: 'ड्राइवर',
     routes: 'रूट',

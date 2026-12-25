@@ -22,6 +22,10 @@ vi.mock('@/lib/api/attendance', () => ({
   unlinkStudentFromChild: vi.fn(),
 }));
 
+vi.mock('@/lib/api/transport', () => ({
+  listSchoolTransportRequests: vi.fn().mockResolvedValue({ content: [], page: 0, size: 1, totalElements: 0, totalPages: 0, last: true }),
+}));
+
 const student: Student = {
   id: 21,
   schoolId: 4,

@@ -32,6 +32,7 @@ import { StudentFormModal } from './components/StudentFormModal';
 import { SubscriptionBadge } from './components/SubscriptionBadge';
 import { AssessmentsPanel } from './components/AssessmentsPanel';
 import { AttendanceHistoryView } from '@/components/attendance/AttendanceHistoryView';
+import { AddToTransport } from '@/features/transport/AddToTransport';
 import { ConsentChip, SendConsentButton } from './components/ConsentControls';
 import type { Student } from '@/types/attendance';
 
@@ -134,12 +135,14 @@ function ChildLinkCard({ schoolId, student }: { schoolId: number; student: Stude
             </Button>
           </div>
         ) : (
+          <>
+          <AddToTransport schoolId={schoolId} student={student} />
           <form
             onSubmit={(e) => {
               e.preventDefault();
               if (validChildId) linkMutation.mutate();
             }}
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-2 border-t border-slate-200 pt-3"
           >
             <p className="text-sm text-slate-500">{t('student.link.notLinked')}</p>
             <div className="flex flex-wrap items-end gap-3">
@@ -157,6 +160,7 @@ function ChildLinkCard({ schoolId, student }: { schoolId: number; student: Stude
             </div>
             <p className="text-xs text-slate-500">{t('student.link.childIdHelp')}</p>
           </form>
+          </>
         )}
       </CardBody>
       <Modal

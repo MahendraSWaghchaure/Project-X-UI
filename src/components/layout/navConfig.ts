@@ -28,6 +28,8 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   PLATFORM_ADMIN: [
     { labelKey: 'dashboard', to: '/platform-admin/dashboard' },
     { labelKey: 'schools', to: '/platform-admin/schools' },
+    { labelKey: 'transportRequests', to: '/platform-admin/transport-requests' },
+    { labelKey: 'privateDrivers', to: '/platform-admin/private-drivers' },
     { labelKey: 'grievances', to: '/platform-admin/grievances' },
     { labelKey: 'payments', to: '/platform-admin/payments' },
     { labelKey: 'leads', to: '/platform-admin/leads' },
@@ -43,6 +45,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { labelKey: 'routes', to: '/school-admin/routes', group: 'transport' },
     { labelKey: 'trips', to: '/school-admin/trips', group: 'transport' },
     { labelKey: 'riders', to: '/school-admin/children', group: 'transport' },
+    { labelKey: 'transportRequests', to: '/school-admin/transport-requests', group: 'transport' },
     { labelKey: 'arrivals', to: '/school/arrivals', group: 'transport' },
     { labelKey: 'correctionRequests', to: '/school-admin/attendance/corrections' },
     { labelKey: 'timetable', to: '/school-admin/timetable' },
