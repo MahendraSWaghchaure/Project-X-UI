@@ -59,8 +59,13 @@ function EditSchoolForm({ school, onDone }: { school: School; onDone: () => void
 
   const updateMutation = useMutation({
     // The server clears the dismissal time when it is missing, and this form does not edit it - so send it back as is.
+    // A blank phone must be left out: the server rejects an empty string as an invalid number.
     mutationFn: (values: UpdateSchoolRequest) =>
-      updateSchool(school.id, { ...values, dismissalTime: school.dismissalTime ?? undefined }),
+      updateSchool(school.id, {
+        ...values,
+        contactPhone: values.contactPhone || undefined,
+        dismissalTime: school.dismissalTime ?? undefined,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schools'] });
       queryClient.invalidateQueries({ queryKey: ['school-overview', school.id] });
