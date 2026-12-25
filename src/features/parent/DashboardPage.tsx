@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { RideEtaCard } from './RideEtaCard';
 
 function greetingKey(): 'morning' | 'afternoon' | 'evening' {
   const hour = new Date().getHours();
@@ -77,6 +78,16 @@ export function ParentDashboardPage() {
         </p>
         <h1 className="mt-1 text-2xl font-bold">{heroSubtitle}</h1>
       </div>
+
+      {activeChildren.some((c) => c.routeId) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {activeChildren
+            .filter((c) => c.routeId)
+            .map((child) => (
+              <RideEtaCard key={child.id} childId={child.id} childName={child.firstName} />
+            ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label={t('parentDash.children')} value={activeChildren.length} to="/parent/children" />

@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
+import { RideEtaCard } from './RideEtaCard';
 
 const DEFAULT_CENTER: [number, number] = [20.5937, 78.9629]; // India, used only before any position is known
 
@@ -40,6 +41,7 @@ export function TrackBusPage() {
   const { data: children } = useQuery({ queryKey: ['my-children'], queryFn: listMyChildren });
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const childId = selectedChildId ?? children?.[0]?.id ?? null;
+  const selectedChild = children?.find((c) => c.id === childId && c.routeId);
 
   const { data: restLocation } = useQuery({
     queryKey: ['child-vehicle-location', childId],
@@ -112,6 +114,8 @@ export function TrackBusPage() {
           </Select>
         )}
       </div>
+
+      {selectedChild && <RideEtaCard childId={selectedChild.id} childName={selectedChild.firstName} showTrackLink={false} />}
 
       <Card className="overflow-hidden">
         <div className="h-[420px] w-full">

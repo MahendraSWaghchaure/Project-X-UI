@@ -74,3 +74,19 @@ export interface SafetyEvent {
   speedKmh: number | null;
   occurredAt: string;
 }
+
+export type RideEtaStatus = 'NO_ROUTE' | 'NO_ACTIVE_TRIP' | 'NO_LOCATION' | 'EN_ROUTE' | 'ARRIVED';
+
+/** GET /parents/me/children/{childId}/eta - minutes/stopsAway/distanceMeters are set only while EN_ROUTE. */
+export interface RideEta {
+  status: RideEtaStatus;
+  tripId: number | null;
+  direction: 'MORNING_PICKUP' | 'AFTERNOON_DROP' | null;
+  routeStopId: number | null;
+  stopLabel: string | null;
+  scheduledTime: string | null;
+  minutes: number | null;
+  stopsAway: number | null;
+  distanceMeters: number | null;
+  locationRecordedAt: string | null;
+}
