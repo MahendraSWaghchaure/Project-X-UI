@@ -35,6 +35,13 @@ export interface TripManifestEntry {
   firstName: string;
   lastName: string;
   absentToday: boolean;
+  /** Null for a child on the route without a stop assigned. */
+  routeStopId: number | null;
+  stopLabel: string | null;
+  stopSequence: number | null;
+  stopScheduledTime: string | null;
+  /** True once the vehicle has reached this child's stop on this trip. */
+  stopReached: boolean;
 }
 
 // Matches backend/module-tracking/.../cache/CachedLocation.java - what both the REST fallback and
