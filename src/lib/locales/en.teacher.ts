@@ -46,6 +46,10 @@ export const enTeacher = {
       viewAll: 'View all alerts',
       nextOf: 'Next ({{count}} more)',
       gotIt: 'Got it',
+      markPresent: 'Mark present',
+      markedPresent: '{{name}} is marked present.',
+      markPresentFailed: 'Could not mark the student present.',
+      pastDayHint: 'To change a past day, send a correction request from your class register.',
     },
   },
 };

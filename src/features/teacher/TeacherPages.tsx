@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BellRing, BookOpen, CalendarClock, School } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { listMyAlerts, listMyPeriods, listStudents } from '@/lib/api/attendance';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { listMyAlerts, listMyPeriods, listStudents, saveAttendanceBulk } from '@/lib/api/attendance';
 import { useAuthStore } from '@/lib/authStore';
 import { classroomLabel } from '@/lib/classroom';
 import { todayIst } from '@/lib/dates';
+import { backendErrorMessage } from '@/lib/errorMessage';
+import { toast } from '@/lib/toastStore';
 import { formatDateTime, shortTime, useIntlLocale } from '@/lib/format';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -273,6 +275,45 @@ export function AlertDetails({ alert }: { alert: TeacherAlert }) {
   );
 }
 
+/**
+ * Corrects the register from the alert itself. Only for today: once a past day's register is submitted the server
+ * requires a correction request, so past alerts point the teacher there instead.
+ */
+function MarkPresentAction({ alert }: { alert: TeacherAlert }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const schoolId = useAuthStore((s) => s.schoolId);
+  const markPresent = useMutation({
+    mutationFn: () =>
+      saveAttendanceBulk(schoolId!, {
+        date: alert.date,
+        classroomId: alert.classroomId,
+        entries: [{ studentId: alert.studentId, status: 'PRESENT' }],
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['my-alerts'] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-sheet'] });
+      toast.success(t('teacher.alerts.markedPresent', { name: alert.studentName }));
+    },
+    onError: (error) => toast.error(backendErrorMessage(error, t('teacher.alerts.markPresentFailed'))),
+  });
+
+  if (alert.date !== todayIst()) {
+    return <p className="mt-3 text-sm text-slate-600">{t('teacher.alerts.pastDayHint')}</p>;
+  }
+  return (
+    <Button
+      variant="safe"
+      className="mt-4"
+      disabled={schoolId == null}
+      isLoading={markPresent.isPending}
+      onClick={() => markPresent.mutate()}
+    >
+      {t('teacher.alerts.markPresent')}
+    </Button>
+  );
+}
+
 /** "Alerts": children the driver dropped at school who are not marked present in the register. */
 export function AlertsPage() {
   const { t } = useTranslation();
@@ -304,6 +345,7 @@ export function AlertsPage() {
               {t('teacher.alerts.headline')}
             </p>
             <AlertDetails alert={a} />
+            <MarkPresentAction alert={a} />
           </li>
         ))}
       </ul>

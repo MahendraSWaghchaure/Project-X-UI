@@ -214,6 +214,13 @@ export interface ChildSchoolRecord {
   comments: { id: number; text: string; createdAt: string }[];
 }
 
+/** Result of marking every student still waiting for the school's confirmation as present. */
+export interface ConfirmWaitingResult {
+  date: string;
+  confirmed: number;
+  classrooms: number;
+}
+
 export interface BulkAttendanceResult {
   date: string;
   classroomId: number;

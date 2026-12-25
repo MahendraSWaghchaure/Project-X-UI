@@ -14,6 +14,7 @@ vi.mock('@/lib/api/attendance', () => ({
   listAssessments: vi.fn(),
   listComments: vi.fn(),
   getAttendanceSheet: vi.fn(),
+  getStudentAttendanceHistory: vi.fn().mockResolvedValue(undefined),
   createAssessment: vi.fn(),
   createComment: vi.fn(),
   updateStudent: vi.fn(),
@@ -108,5 +109,44 @@ describe('StudentDetailPage roster management', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Unlink' }));
 
     await waitFor(() => expect(api.unlinkStudentFromChild).toHaveBeenCalledWith(4, 21));
+  });
+});
+
+describe('StudentDetailPage record tabs', () => {
+  beforeEach(async () => {
+    const api = await import('@/lib/api/attendance');
+    vi.mocked(api.getStudent).mockResolvedValue(student);
+    vi.mocked(api.listClassrooms).mockResolvedValue([{ id: 9, name: '5', section: 'A' }]);
+    vi.mocked(api.listAssessments).mockResolvedValue([]);
+    vi.mocked(api.listComments).mockResolvedValue([]);
+  });
+
+  it('switches between attendance, marks and comments and keeps an unsent comment', async () => {
+    useAuthStore.setState({ schoolId: 4, role: 'SCHOOL_ADMIN' });
+    renderPage();
+    expect(await screen.findByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Attendance history' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Assessments' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /Comments/ }));
+    await userEvent.type(screen.getByRole('textbox', { name: /comment/i }), 'Good progress');
+    await userEvent.click(screen.getByRole('tab', { name: 'Marks' }));
+    expect(screen.getByRole('heading', { name: 'Assessments' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Attendance history' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /Comments/ }));
+    expect(screen.getByRole('textbox', { name: /comment/i })).toHaveValue('Good progress');
+  });
+
+  it('shows a lecturer only the marks, without tabs', async () => {
+    useAuthStore.setState({ schoolId: 4, role: 'TEACHER' });
+    const api = await import('@/lib/api/attendance');
+    vi.mocked(api.listMyClassrooms).mockResolvedValue([
+      { classroom: { id: 9, name: '5', section: 'A' }, role: 'LECTURER' } as Awaited<ReturnType<typeof api.listMyClassrooms>>[number],
+    ]);
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Assessments' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('tab')).not.toBeInTheDocument());
+    expect(screen.queryByRole('heading', { name: 'Comments' })).not.toBeInTheDocument();
   });
 });

@@ -27,6 +27,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton, SkeletonText } from '@/components/ui/Skeleton';
 import { StatusChip } from '@/components/ui/StatusChip';
+import { Tabs } from '@/components/ui/Tabs';
 import { StudentFormModal } from './components/StudentFormModal';
 import { SubscriptionBadge } from './components/SubscriptionBadge';
 import { AssessmentsPanel } from './components/AssessmentsPanel';
@@ -44,6 +45,8 @@ function ProfileField({ label, children }: { label: string; children: React.Reac
     </div>
   );
 }
+
+type RecordTab = 'attendance' | 'marks' | 'comments';
 
 const HISTORY_RANGES = [30, 90, 365] as const;
 
@@ -234,6 +237,7 @@ export function StudentDetailPage() {
   // Opt-in per comment, but ticked by default: most comments are written for the family.
   const [shareWithParent, setShareWithParent] = useState(true);
   const [showEdit, setShowEdit] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<RecordTab>('attendance');
   // Roster edits and Sunju linking are SCHOOL_ADMIN-only on the backend (teachers get 403), so teachers never see the controls.
   const role = useAuthStore((s) => s.role);
   const canManage = role === 'SCHOOL_ADMIN';
@@ -275,6 +279,8 @@ export function StudentDetailPage() {
   // Staff with full access: admins, and the class teacher of this student's class. A lecturer only works with assessments.
   const isLecturer = role === 'TEACHER' && teacherRole === 'LECTURER';
   const fullAccess = !isLecturer;
+  // A lecturer only has marks, so there is nothing to switch between.
+  const activeTab: RecordTab = fullAccess ? selectedTab : 'marks';
   const backTo = role === 'TEACHER' ? '/teacher/class' : student?.classroomId != null ? `/school-admin/classrooms/${student.classroomId}` : '/school-admin/classrooms';
 
   return (
@@ -350,86 +356,107 @@ export function StudentDetailPage() {
           )}
 
           {fullAccess && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('student.attendanceHistory')}</CardTitle>
-            </CardHeader>
-            <CardBody>
-              {schoolId != null && <AttendanceHistory schoolId={schoolId} studentId={student.id} />}
-            </CardBody>
-          </Card>
+            <Tabs
+              className="w-fit"
+              label={t('student.tabs.label')}
+              value={activeTab}
+              onChange={(id) => setSelectedTab(id as RecordTab)}
+              tabs={[
+                { id: 'attendance', label: t('student.tabs.attendance') },
+                { id: 'marks', label: t('student.tabs.marks') },
+                { id: 'comments', label: t('student.tabs.comments'), count: comments?.length },
+              ]}
+            />
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('student.assessments')}</CardTitle>
-            </CardHeader>
-            <CardBody>{schoolId != null && <AssessmentsPanel schoolId={schoolId} studentId={studentId} />}</CardBody>
-          </Card>
+          <div
+            role={fullAccess ? 'tabpanel' : undefined}
+            aria-labelledby={fullAccess ? `tab-${activeTab}` : undefined}
+          >
+            {activeTab === 'attendance' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('student.attendanceHistory')}</CardTitle>
+                </CardHeader>
+                <CardBody>
+                  {schoolId != null && <AttendanceHistory schoolId={schoolId} studentId={student.id} />}
+                </CardBody>
+              </Card>
+            )}
 
-          {fullAccess && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('student.comments')}</CardTitle>
-            </CardHeader>
-            <CardBody className="flex flex-col gap-4">
-              {commentsLoading && <SkeletonText lines={3} />}
-              {comments && comments.length > 0 && (
-                <ul className="flex flex-col gap-3">
-                  {comments.map((c) => (
-                    <li key={c.id} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
-                      <p className="whitespace-pre-wrap text-sm text-slate-800">{c.text}</p>
-                      <p className="mt-1.5">
-                        <StatusChip tone={c.sharedWithParent ? 'safe' : 'neutral'} size="sm">
-                          {c.sharedWithParent ? t('student.sharedWithParent') : t('student.staffOnly')}
-                        </StatusChip>
-                      </p>
-                      {(c.authorEmail || c.createdAt) && (
-                        <p className="mt-1.5 text-xs text-slate-500">
-                          {[c.authorEmail, c.createdAt && new Date(c.createdAt).toLocaleDateString()].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {comments?.length === 0 && (
-                <EmptyState icon={MessageSquare} title={t('student.noCommentsTitle')} description={t('student.noCommentsBody')} />
-              )}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (comment.trim()) commentMutation.mutate();
-                }}
-                className="flex flex-col gap-2"
-              >
-                <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-                  {t('student.newComment')}
-                  <textarea
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    rows={3}
-                    maxLength={2000}
-                    placeholder={t('student.commentPlaceholder')}
-                    className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
-                  />
-                </label>
-                <label className="flex items-center gap-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={shareWithParent}
-                    onChange={(e) => setShareWithParent(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300"
-                  />
-                  {t('student.shareWithParent')}
-                </label>
-                <Button type="submit" className="w-fit" isLoading={commentMutation.isPending} disabled={!comment.trim()}>
-                  {t('student.addComment')}
-                </Button>
-              </form>
-            </CardBody>
-          </Card>
-          )}
+            {activeTab === 'marks' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('student.assessments')}</CardTitle>
+                </CardHeader>
+                <CardBody>{schoolId != null && <AssessmentsPanel schoolId={schoolId} studentId={studentId} />}</CardBody>
+              </Card>
+            )}
+
+            {activeTab === 'comments' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('student.comments')}</CardTitle>
+                </CardHeader>
+                <CardBody className="flex flex-col gap-4">
+                  {commentsLoading && <SkeletonText lines={3} />}
+                  {comments && comments.length > 0 && (
+                    <ul className="flex flex-col gap-3">
+                      {comments.map((c) => (
+                        <li key={c.id} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+                          <p className="whitespace-pre-wrap text-sm text-slate-800">{c.text}</p>
+                          <p className="mt-1.5">
+                            <StatusChip tone={c.sharedWithParent ? 'safe' : 'neutral'} size="sm">
+                              {c.sharedWithParent ? t('student.sharedWithParent') : t('student.staffOnly')}
+                            </StatusChip>
+                          </p>
+                          {(c.authorEmail || c.createdAt) && (
+                            <p className="mt-1.5 text-xs text-slate-500">
+                              {[c.authorEmail, c.createdAt && new Date(c.createdAt).toLocaleDateString()].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {comments?.length === 0 && (
+                    <EmptyState icon={MessageSquare} title={t('student.noCommentsTitle')} description={t('student.noCommentsBody')} />
+                  )}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (comment.trim()) commentMutation.mutate();
+                    }}
+                    className="flex flex-col gap-2"
+                  >
+                    <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                      {t('student.newComment')}
+                      <textarea
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        rows={3}
+                        maxLength={2000}
+                        placeholder={t('student.commentPlaceholder')}
+                        className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
+                      />
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={shareWithParent}
+                        onChange={(e) => setShareWithParent(e.target.checked)}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                      {t('student.shareWithParent')}
+                    </label>
+                    <Button type="submit" className="w-fit" isLoading={commentMutation.isPending} disabled={!comment.trim()}>
+                      {t('student.addComment')}
+                    </Button>
+                  </form>
+                </CardBody>
+              </Card>
+            )}
+          </div>
         </>
       )}
     </div>

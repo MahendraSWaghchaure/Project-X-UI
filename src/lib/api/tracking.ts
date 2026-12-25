@@ -1,6 +1,6 @@
 import { apiClient, unwrap } from '@/lib/apiClient';
 import type { ApiResponse } from '@/types/api';
-import type { CachedLocation, SosEvent } from '@/types/tracking';
+import type { CachedLocation, RideEta, SosEvent } from '@/types/tracking';
 
 export function getVehicleLocation(schoolId: number, vehicleId: number): Promise<CachedLocation> {
   return apiClient
@@ -12,6 +12,11 @@ export function getMyChildVehicleLocation(childId: number): Promise<CachedLocati
   return apiClient
     .get<ApiResponse<CachedLocation>>(`/parents/me/children/${childId}/vehicle-location`)
     .then(unwrap);
+}
+
+/** When the bus reaches this child's stop - polled by the parent home screen and Track bus. */
+export function getMyChildEta(childId: number): Promise<RideEta> {
+  return apiClient.get<ApiResponse<RideEta>>(`/parents/me/children/${childId}/eta`).then(unwrap);
 }
 
 export function triggerSos(tripId: number, note?: string): Promise<SosEvent> {

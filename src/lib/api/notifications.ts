@@ -9,8 +9,14 @@ export interface NotificationRecord {
   createdAt: string;
 }
 
-export function listMyNotifications(page = 0, size?: number): Promise<PageResponse<NotificationRecord>> {
+export type NotificationCategory = 'BUS' | 'ATTENDANCE' | 'PAYMENTS';
+
+export function listMyNotifications(
+  page = 0,
+  size?: number,
+  category?: NotificationCategory,
+): Promise<PageResponse<NotificationRecord>> {
   return apiClient
-    .get<ApiResponse<PageResponse<NotificationRecord>>>('/notifications/me', { params: { page, size } })
+    .get<ApiResponse<PageResponse<NotificationRecord>>>('/notifications/me', { params: { page, size, category } })
     .then(unwrap);
 }
