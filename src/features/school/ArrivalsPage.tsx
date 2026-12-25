@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BusFront } from 'lucide-react';
-import { listSchoolArrivals } from '@/lib/api/attendance';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { BusFront, CheckCheck } from 'lucide-react';
+import { confirmWaitingArrivals, listSchoolArrivals } from '@/lib/api/attendance';
 import { useAuthStore } from '@/lib/authStore';
 import { useLiveTopic } from '@/hooks/useLiveTopic';
 import { formatTime, todayIst } from '@/lib/dates';
 import { cn } from '@/lib/cn';
+import { backendErrorMessage } from '@/lib/errorMessage';
+import { toast } from '@/lib/toastStore';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonCards } from '@/components/ui/Skeleton';
@@ -26,6 +30,7 @@ export function ArrivalsPage() {
   const [date, setDate] = useState(todayIst());
   const [outcome, setOutcome] = useState<'ALL' | ArrivalOutcome>('ALL');
   const [page, setPage] = useState(0);
+  const [confirmingAll, setConfirmingAll] = useState(false);
 
   useEffect(() => setPage(0), [date, outcome]);
 
@@ -42,6 +47,16 @@ export function ArrivalsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const confirmAll = useMutation({
+    mutationFn: () => confirmWaitingArrivals(schoolId!),
+    onSuccess: ({ confirmed }) => {
+      queryClient.invalidateQueries({ queryKey: ['school-arrivals', schoolId] });
+      setConfirmingAll(false);
+      toast.success(confirmed > 0 ? t('arrivals.confirmAll.done', { count: confirmed }) : t('arrivals.confirmAll.none'));
+    },
+    onError: (error) => toast.error(backendErrorMessage(error, t('arrivals.confirmAll.failed'))),
+  });
+
   useLiveTopic(
     [schoolId != null ? `/topic/school/${schoolId}/arrivals` : null],
     () => {
@@ -52,10 +67,41 @@ export function ArrivalsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t('arrivals.title')}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t('arrivals.subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{t('arrivals.title')}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t('arrivals.subtitle')}</p>
+        </div>
+        {/* The server only confirms the current day, so past days never offer it. */}
+        {date === todayIst() && (
+          <Button variant="safe" disabled={schoolId == null} onClick={() => setConfirmingAll(true)}>
+            <CheckCheck className="h-4 w-4" aria-hidden="true" />
+            {t('arrivals.confirmAll.button')}
+          </Button>
+        )}
       </div>
+
+      <Modal
+        open={confirmingAll}
+        onClose={() => setConfirmingAll(false)}
+        title={t('arrivals.confirmAll.title')}
+        size="sm"
+        descriptionId="confirm-all-text"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmingAll(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="safe" isLoading={confirmAll.isPending} onClick={() => confirmAll.mutate()}>
+              {t('arrivals.confirmAll.submit')}
+            </Button>
+          </>
+        }
+      >
+        <p id="confirm-all-text" className="text-sm text-slate-700">
+          {t('arrivals.confirmAll.body')}
+        </p>
+      </Modal>
 
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">

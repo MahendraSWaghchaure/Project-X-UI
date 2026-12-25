@@ -10,6 +10,7 @@ import type {
   ChildSchoolRecord,
   BulkAttendanceRequest,
   BulkAttendanceResult,
+  ConfirmWaitingResult,
   CorrectionDecisionRequest,
   CorrectionRequest,
   CorrectionStatus,
@@ -161,6 +162,11 @@ export function listSchoolArrivals(
   return apiClient
     .get<ApiResponse<PageResponse<Arrival>>>(`/schools/${schoolId}/arrivals`, { params })
     .then(unwrap);
+}
+
+/** Marks today's dropped-off students who have no attendance mark yet as present. */
+export function confirmWaitingArrivals(schoolId: number): Promise<ConfirmWaitingResult> {
+  return apiClient.post<ApiResponse<ConfirmWaitingResult>>(`/schools/${schoolId}/arrivals/confirm-waiting`).then(unwrap);
 }
 
 export function listTripArrivals(tripId: number): Promise<Arrival[]> {
