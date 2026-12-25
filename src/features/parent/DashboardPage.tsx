@@ -6,6 +6,7 @@ import { getMyParentProfile } from '@/lib/api/parents';
 import { listMyFeeInvoices, listMyWaiverRequests } from '@/lib/api/payments';
 import { listMyGrievances } from '@/lib/api/grievances';
 import { listMyNotifications } from '@/lib/api/notifications';
+import { notificationLabel } from '@/lib/notificationLabel';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -194,7 +195,7 @@ export function ParentDashboardPage() {
           <ul className="divide-y divide-slate-100">
             {recentNotifications.map((n) => (
               <li key={n.id} className="flex items-center justify-between py-2 text-sm">
-                <span className="text-slate-700 capitalize">{t(`parentApp.notificationTemplate.${n.templateKey}`, { defaultValue: n.templateKey.replaceAll('_', ' ').toLowerCase() })}</span>
+                <span className="text-slate-700">{notificationLabel(t, n.templateKey)}</span>
                 <span className="text-slate-400">{new Date(n.createdAt).toLocaleString(locale)}</span>
               </li>
             ))}
