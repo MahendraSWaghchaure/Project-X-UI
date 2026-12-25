@@ -26,6 +26,7 @@ import { SafeArrivalStepper } from '@/components/arrivals/SafeArrivalStepper';
 import { QrScanner } from '@/components/QrScanner';
 import { SkeletonCards } from '@/components/ui/Skeleton';
 import { LocationSharingStatus } from './LocationSharingStatus';
+import { groupManifestByStop } from './groupManifestByStop';
 import type { Arrival } from '@/types/attendance';
 import type { ChildTripEvent, ChildTripEventType, Trip, TripManifestEntry, TripStatus } from '@/types/tracking';
 
@@ -229,17 +230,44 @@ function ActiveTripPanel({ trip }: { trip: Trip }) {
       {open && (
         <ul className="flex flex-col gap-3" aria-label={t('driver.checklist')}>
           {manifestLoading && <SkeletonCards count={2} />}
-          {manifest?.map((child) => (
-            <ChildChecklistItem
-              key={child.childId}
-              child={child}
-              direction={trip.direction}
-              arrival={latestArrivalFor(arrivals, child.childId)}
-              done={done}
-              pendingType={markMutation.isPending && markMutation.variables?.childId === child.childId ? markMutation.variables.type : null}
-              onMark={(type) => markMutation.mutate({ childId: child.childId, type })}
-            />
-          ))}
+          {manifest &&
+            groupManifestByStop(manifest, trip.direction).map((group) => (
+              <li key={group.stopId ?? 'no-stop'} className="flex flex-col gap-2">
+                <div
+                  className={cn(
+                    'flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2',
+                    group.isNext ? 'bg-primary text-on-primary' : 'bg-slate-100 text-slate-800',
+                  )}
+                >
+                  <h3 className="text-base font-bold">
+                    {group.isNext && <span className="mr-1">{t('driver.stops.next')} ·</span>}
+                    {group.label ?? t('driver.stops.noStop')}
+                  </h3>
+                  <span className="text-sm">
+                    {group.reached
+                      ? t('driver.stops.reached')
+                      : group.scheduledTime
+                        ? t('driver.stops.planned', { time: group.scheduledTime.slice(0, 5) })
+                        : null}
+                    {' · '}
+                    {t('driver.stops.children', { count: group.children.length })}
+                  </span>
+                </div>
+                <ul className="flex flex-col gap-3">
+                  {group.children.map((child) => (
+                    <ChildChecklistItem
+                      key={child.childId}
+                      child={child}
+                      direction={trip.direction}
+                      arrival={latestArrivalFor(arrivals, child.childId)}
+                      done={done}
+                      pendingType={markMutation.isPending && markMutation.variables?.childId === child.childId ? markMutation.variables.type : null}
+                      onMark={(type) => markMutation.mutate({ childId: child.childId, type })}
+                    />
+                  ))}
+                </ul>
+              </li>
+            ))}
           {manifest?.length === 0 && (
             <li className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
               {t('driver.noChildren')}
