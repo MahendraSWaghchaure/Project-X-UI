@@ -28,7 +28,7 @@ jobs:
       VITE_APP_RELEASE: android-${{ github.run_number }}
       HAS_SIGNING: ${{ secrets.SUNJU_UPLOAD_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
