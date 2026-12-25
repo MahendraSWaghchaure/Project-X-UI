@@ -204,6 +204,16 @@ export const enAttendance = {
     live: 'Live',
     emptyTitle: 'No arrivals to show',
     emptyBody: 'Arrivals appear here as soon as a driver records a pickup or drop.',
+    confirmAll: {
+      button: 'Confirm all waiting',
+      title: 'Confirm all waiting students?',
+      body: 'Every student the bus dropped at school today who has no attendance mark yet will be marked present. Do this only after checking they are in school. Students already marked present, late or absent are not changed.',
+      submit: 'Mark present',
+      done_one: '{{count}} student marked present.',
+      done_other: '{{count}} students marked present.',
+      none: 'No students were waiting for confirmation.',
+      failed: 'Could not confirm the waiting students.',
+    },
   },
   attendanceHistory: {
     present: 'Present',
