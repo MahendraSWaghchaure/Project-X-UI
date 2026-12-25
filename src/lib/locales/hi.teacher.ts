@@ -49,6 +49,10 @@ export const hiTeacher: Translations<typeof enTeacher> = {
       viewAll: 'सभी अलर्ट देखें',
       nextOf: 'अगला ({{count}} और)',
       gotIt: 'समझ गया',
+      markPresent: 'उपस्थित दर्ज करें',
+      markedPresent: '{{name}} को उपस्थित दर्ज किया गया।',
+      markPresentFailed: 'छात्र को उपस्थित दर्ज नहीं किया जा सका।',
+      pastDayHint: 'बीते दिन की उपस्थिति बदलने के लिए अपनी कक्षा के रजिस्टर से सुधार अनुरोध भेजें।',
     },
   },
 };
