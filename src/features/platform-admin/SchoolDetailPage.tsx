@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Building2 } from 'lucide-react';
@@ -5,12 +6,16 @@ import { useQuery } from '@tanstack/react-query';
 import { getSchoolOverview } from '@/lib/api/schools';
 import { formatDateTime, useIntlLocale } from '@/lib/format';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { GrievanceStatusBadge } from '@/components/grievance/GrievanceStatusBadge';
 import { PageHeader } from '@/components/ui/PageHeader';
 import type { SchoolOverviewDriver } from '@/types/school';
+import { EditSchoolModal } from './components/EditSchoolModal';
+import { SuspendSchoolModal } from './components/SuspendSchoolModal';
+import { useReactivateSchool } from './components/useReactivateSchool';
 
 const VERIFICATION_TONE: Record<string, BadgeTone> = { VERIFIED: 'success', REJECTED: 'danger', PENDING: 'warning' };
 
@@ -30,6 +35,8 @@ export function SchoolDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const schoolId = Number(id);
+  const [openDialog, setOpenDialog] = useState<'edit' | 'suspend' | null>(null);
+  const reactivateMutation = useReactivateSchool();
 
   const { data: overview, isLoading } = useQuery({
     queryKey: ['school-overview', schoolId],
@@ -64,11 +71,31 @@ export function SchoolDetailPage() {
         title={school.name}
         subtitle={school.address ? `${school.city} — ${school.address}` : school.city}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone={school.status === 'ACTIVE' ? 'success' : 'warning'}>{t(`enums.schoolStatus.${school.status}`, { defaultValue: school.status })}</Badge>
+            <Button size="sm" variant="secondary" onClick={() => setOpenDialog('edit')}>
+              {t('common.edit')}
+            </Button>
+            {school.status === 'ACTIVE' ? (
+              <Button size="sm" variant="danger" onClick={() => setOpenDialog('suspend')}>
+                {t('platformSchools.suspend')}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                isLoading={reactivateMutation.isPending}
+                onClick={() => reactivateMutation.mutate(school.id)}
+              >
+                {t('platformSchools.reactivate')}
+              </Button>
+            )}
           </div>
         }
       />
+
+      <EditSchoolModal school={openDialog === 'edit' ? school : null} onClose={() => setOpenDialog(null)} />
+      <SuspendSchoolModal school={openDialog === 'suspend' ? school : null} onClose={() => setOpenDialog(null)} />
 
       {school.status === 'SUSPENDED' && (
         <Card className="border-alert-200 bg-alert-50">
