@@ -83,6 +83,8 @@ describe('SchoolDetailPage actions', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /Save/ }));
 
     await waitFor(() => expect(updateSchool).toHaveBeenCalledWith(7, expect.objectContaining({ name: 'Green Hills', dismissalTime: '15:30:00' })));
+    // The school has no phone: an empty string would be rejected by the server.
+    expect(vi.mocked(updateSchool).mock.calls[0][1].contactPhone).toBeUndefined();
     await waitFor(() => expect(getSchoolOverview).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
