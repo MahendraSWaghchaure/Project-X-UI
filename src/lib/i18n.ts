@@ -23,6 +23,8 @@ import { enTeacher } from './locales/en.teacher';
 import { hiTeacher } from './locales/hi.teacher';
 import { enComponents } from './locales/en.components';
 import { hiComponents } from './locales/hi.components';
+import { enOnboarding } from './locales/en.onboarding';
+import { hiOnboarding } from './locales/hi.onboarding';
 import { enUi } from './locales/en.ui';
 import { hiUi } from './locales/hi.ui';
 import { enLegal } from './locales/en.legal';
@@ -56,6 +58,7 @@ export const resources = {
       enBase,
       enAttendance,
       enPublic,
+      enOnboarding,
       enLegal,
       enParent,
       enDriverApp,
@@ -73,6 +76,7 @@ export const resources = {
       hiBase,
       hiAttendance,
       hiPublic,
+      hiOnboarding,
       hiLegal,
       hiParent,
       hiDriverApp,
