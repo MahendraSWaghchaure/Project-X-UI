@@ -20,6 +20,7 @@ import {
 } from '@/lib/api/children';
 import { toast } from '@/lib/toastStore';
 import { backendErrorMessage } from '@/lib/errorMessage';
+import { buildInviteLink } from '@/lib/inviteLink';
 import { CLASS_LEVELS, BLOOD_TYPES, combineClassSection, splitClassSection } from '@/lib/childFields';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -274,7 +275,7 @@ function ChildGuardianInvitePanel({ childId }: { childId: number }) {
   const inviteMutation = useMutation({
     mutationFn: () => inviteGuardian(childId, email),
     onSuccess: (response) => {
-      setInviteLink(`${window.location.origin}/accept-invite/${response.inviteToken}`);
+      setInviteLink(buildInviteLink(response.inviteToken));
       toast.success(t('parentChildren.inviteCreated'));
     },
     onError: (error) => toast.error(backendErrorMessage(error, t('parentChildren.inviteFailed'))),

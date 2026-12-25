@@ -82,7 +82,7 @@ export const enCommon = {
     vehicleType: { VAN: 'Van', BUS: 'Bus' },
     ownershipType: { SCHOOL: 'School owned', PRIVATE: 'Privately owned' },
     employmentStatus: { ACTIVE: 'Active', ON_LEAVE: 'On leave', SUSPENDED: 'Suspended', TERMINATED: 'Terminated' },
-    verificationStatus: { PENDING: 'Pending', VERIFIED: 'Verified', REJECTED: 'Rejected' },
+    verificationStatus: { PENDING: 'Pending', VERIFIED: 'Verified', REJECTED: 'Rejected', LICENSE_EXPIRED: 'Licence expired' },
     grievanceStatus: { OPEN: 'Open', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved', REJECTED: 'Rejected' },
     grievanceType: {
       VEHICLE_CONDITION: 'Vehicle condition',

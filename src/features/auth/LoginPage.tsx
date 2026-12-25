@@ -11,21 +11,13 @@ import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
-import type { Role } from '@/types/auth';
+import { DASHBOARD_PATH_BY_ROLE } from '@/components/layout/navConfig';
 
 const schema = z.object({
   email: z.string().min(1, 'auth.emailRequired').email('auth.emailInvalid'),
   password: z.string().min(1, 'auth.passwordRequired'),
 });
 type FormValues = z.infer<typeof schema>;
-
-const HOME_BY_ROLE: Record<Role, string> = {
-  PLATFORM_ADMIN: '/platform-admin/dashboard',
-  SCHOOL_ADMIN: '/school-admin/dashboard',
-  TEACHER: '/teacher/dashboard',
-  DRIVER: '/driver/dashboard',
-  PARENT: '/parent/dashboard',
-};
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -46,7 +38,7 @@ export function LoginPage() {
     try {
       const tokens = await login(values.email, values.password);
       setSession(tokens);
-      navigate(HOME_BY_ROLE[tokens.role]);
+      navigate(DASHBOARD_PATH_BY_ROLE[tokens.role]);
     } catch {
       setServerError(t('auth.invalidCredentials'));
     }
@@ -135,6 +127,12 @@ export function LoginPage() {
             </form>
           </CardBody>
         </Card>
+        <p className="text-sm text-slate-600">
+          {t('onboarding.login.newHere')}{' '}
+          <Link to="/register" className="inline-flex min-h-11 items-center font-semibold text-primary-text hover:underline">
+            {t('onboarding.login.register')}
+          </Link>
+        </p>
       </div>
     </div>
   );

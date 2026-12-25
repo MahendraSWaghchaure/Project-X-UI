@@ -17,7 +17,7 @@ import { EditSchoolModal } from './components/EditSchoolModal';
 import { SuspendSchoolModal } from './components/SuspendSchoolModal';
 import { useReactivateSchool } from './components/useReactivateSchool';
 
-const VERIFICATION_TONE: Record<string, BadgeTone> = { VERIFIED: 'success', REJECTED: 'danger', PENDING: 'warning' };
+const VERIFICATION_TONE: Record<string, BadgeTone> = { VERIFIED: 'success', REJECTED: 'danger', LICENSE_EXPIRED: 'danger', PENDING: 'warning' };
 
 function StatTile({ label, value }: { label: string; value: number | string }) {
   return (

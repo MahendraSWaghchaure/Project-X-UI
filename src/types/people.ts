@@ -1,7 +1,7 @@
 import type { GeoPoint } from './school';
 
 export type DriverEmploymentStatus = 'ACTIVE' | 'ON_LEAVE' | 'SUSPENDED' | 'TERMINATED';
-export type DriverVerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+export type DriverVerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'LICENSE_EXPIRED';
 
 export interface Driver {
   id: number;
@@ -21,6 +21,10 @@ export interface Driver {
   statusReason?: string | null;
   statusChangedAt?: string | null;
   vehicleRegistrationNumber?: string | null;
+  /** Signed up on their own with a private vehicle; only the platform can verify them. */
+  selfRegistered: boolean;
+  /** The platform itself has checked this driver's documents. */
+  platformVerified: boolean;
 }
 
 /** What a parent is allowed to see about the driver assigned to their child's vehicle. */

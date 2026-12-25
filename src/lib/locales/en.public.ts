@@ -211,7 +211,7 @@ export const enPublic = {
   driverRegister: {
     doneTitle: 'You’re registered',
     doneBody:
-      'Your driver and vehicle details are saved. A school can now find and hire you on Sunju — once they do, you’ll be able to sign in and see your assigned route.',
+      'Your driver and vehicle details are saved. Our team will check your documents first. After that, schools can hire you, and you can sign in to see your route.',
     goToSignIn: 'Go to sign in',
     title: 'Register as an independent driver',
     subtitle:

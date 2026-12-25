@@ -248,9 +248,11 @@ function IndependentDriversCard({ schoolId }: { schoolId: number }) {
                   {driver.phone} &middot; {t('drivers.licenseShort', { number: driver.licenseNumber })}
                   {driver.vehicleId ? ` · ${t('drivers.hasOwnVehicle')}` : ''}
                 </p>
+                {!driver.platformVerified && <p className="text-sm text-slate-500">{t('drivers.notCheckedYet')}</p>}
               </div>
               <Button
                 variant="secondary"
+                disabled={!driver.platformVerified}
                 isLoading={claimMutation.isPending && claimMutation.variables === driver.id}
                 onClick={() => claimMutation.mutate(driver.id)}
               >
@@ -356,7 +358,7 @@ export function DriversPage() {
       actions: true,
       cell: (d) => (
         <div className="flex flex-wrap justify-end gap-2">
-          {d.verificationStatus !== 'VERIFIED' && (
+          {d.verificationStatus !== 'VERIFIED' && !d.selfRegistered && (
             <Button
               size="sm"
               variant="secondary"

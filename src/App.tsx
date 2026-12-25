@@ -6,9 +6,9 @@ import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { Toaster } from '@/components/ui/Toaster';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { isNativeApp } from '@/lib/native';
-import { useDashboardPath } from '@/components/layout/navConfig';
 
 import { HomePage } from '@/features/public/HomePage';
+import { WelcomePage } from '@/features/onboarding/WelcomePage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { NotFoundPage } from '@/features/public/NotFoundPage';
 
@@ -24,6 +24,14 @@ const UnauthorizedPage = lazy(() =>
 );
 const DriverRegisterPage = lazy(() =>
   import('@/features/public/DriverRegisterPage').then((m) => ({ default: m.DriverRegisterPage })),
+);
+const RegisterPage = lazy(() => import('@/features/onboarding/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ParentRegisterPage = lazy(() =>
+  import('@/features/onboarding/parent/ParentRegisterPage').then((m) => ({ default: m.ParentRegisterPage })),
+);
+const InviteOnlyPage = lazy(() => import('@/features/onboarding/InviteOnlyPage').then((m) => ({ default: m.InviteOnlyPage })));
+const SchoolEnquiryPage = lazy(() =>
+  import('@/features/onboarding/SchoolEnquiryPage').then((m) => ({ default: m.SchoolEnquiryPage })),
 );
 const AcceptInvitePage = lazy(() =>
   import('@/features/auth/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })),
@@ -99,6 +107,16 @@ const SchoolAdminGrievancesPage = lazy(() =>
   import('@/features/school-admin/GrievancesPage').then((m) => ({ default: m.GrievancesPage })),
 );
 
+const SchoolTransportRequestsPage = lazy(() =>
+  import('@/features/transport/SchoolTransportRequestsPage').then((m) => ({ default: m.SchoolTransportRequestsPage })),
+);
+const PlatformTransportRequestsPage = lazy(() =>
+  import('@/features/transport/PlatformTransportRequestsPage').then((m) => ({ default: m.PlatformTransportRequestsPage })),
+);
+const PrivateDriversPage = lazy(() =>
+  import('@/features/transport/PrivateDriversPage').then((m) => ({ default: m.PrivateDriversPage })),
+);
+
 const DriverDashboardPage = lazy(() =>
   import('@/features/driver/DashboardPage').then((m) => ({ default: m.DriverDashboardPage })),
 );
@@ -130,10 +148,9 @@ const ParentPaymentsPage = lazy(() =>
   import('@/features/parent/PaymentsPage').then((m) => ({ default: m.ParentPaymentsPage })),
 );
 
-/** The app has no marketing home page: it opens straight on the user's dashboard, or on sign-in. */
-function NativeEntry() {
-  const dashboardPath = useDashboardPath();
-  return <Navigate to={dashboardPath ?? '/login'} replace />;
+/** The website opens on the marketing home page; the mobile app opens on the welcome screen (or the dashboard when signed in). */
+function AppEntry() {
+  return isNativeApp ? <WelcomePage /> : <HomePage />;
 }
 
 function PageLoading() {
@@ -155,7 +172,7 @@ export default function App() {
       <Suspense fallback={<PageLoading />}>
         <Routes>
           {/* Public */}
-          <Route path="/" element={isNativeApp ? <NativeEntry /> : <HomePage />} />
+          <Route path="/" element={<AppEntry />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/vision" element={<VisionPage />} />
@@ -164,6 +181,10 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
           <Route path="/accept-invite/:token" element={<AcceptInvitePage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register/parent" element={<ParentRegisterPage />} />
+          <Route path="/register/staff" element={<InviteOnlyPage />} />
+          <Route path="/register/school" element={<SchoolEnquiryPage />} />
           <Route path="/driver/register" element={<DriverRegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
           <Route path="/consent/:token" element={<ConsentPage />} />
@@ -183,6 +204,8 @@ export default function App() {
               <Route path="/platform-admin/payments" element={<PlatformAdminPaymentsPage />} />
               <Route path="/platform-admin/leads" element={<LeadsPage />} />
               <Route path="/platform-admin/inquiries" element={<InquiriesPage />} />
+              <Route path="/platform-admin/transport-requests" element={<PlatformTransportRequestsPage />} />
+              <Route path="/platform-admin/private-drivers" element={<PrivateDriversPage />} />
               <Route path="/platform-admin/users/:userId" element={<ComplainantPage backTo="/platform-admin/grievances" />} />
             </Route>
           </Route>
@@ -221,6 +244,7 @@ export default function App() {
               <Route path="/school-admin/routes" element={<SchoolAdminRoutesPage />} />
               <Route path="/school-admin/children" element={<SchoolAdminChildrenPage />} />
               <Route path="/school-admin/students/directory" element={<StudentsDirectoryPage />} />
+              <Route path="/school-admin/transport-requests" element={<SchoolTransportRequestsPage />} />
               <Route path="/school-admin/trips" element={<TripsPage />} />
               <Route path="/school-admin/grievances" element={<SchoolAdminGrievancesPage />} />
               <Route path="/school-admin/attendance/corrections" element={<CorrectionRequestsPage />} />

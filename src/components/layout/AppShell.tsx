@@ -6,30 +6,15 @@ import { useAuthStore } from '@/lib/authStore';
 import { cn } from '@/lib/cn';
 import { BrandMark, Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { Select } from '@/components/ui/Select';
 import { ParentArrivalApproval } from '@/components/arrivals/ParentArrivalApproval';
 import { isNativeApp } from '@/lib/native';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { AccountMenu } from './AccountMenu';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileTabBar } from './MobileTabBar';
 import { OfflineBanner } from './OfflineBanner';
 import { PullToRefresh } from './PullToRefresh';
 import { useOffCanvasMenu } from './useOffCanvasMenu';
-
-function LanguageSwitcher() {
-  const { t, i18n } = useTranslation();
-  return (
-    <Select
-      value={i18n.resolvedLanguage}
-      onChange={(e) => i18n.changeLanguage(e.target.value)}
-      className="h-9 px-2 text-xs font-semibold hover:border-slate-400"
-      aria-label={t('shell.language')}
-    >
-      <option value="en">EN</option>
-      <option value="hi">हिं</option>
-    </Select>
-  );
-}
 
 import { useNavItems } from './navConfig';
 import { TeacherAlertPopup } from '@/features/teacher/TeacherAlertPopup';

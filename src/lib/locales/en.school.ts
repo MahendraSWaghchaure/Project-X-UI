@@ -83,6 +83,7 @@ export const enSchool = {
     noneOnRoute: 'No driver assigned to this route.',
     independentTitle: 'Independent drivers available to hire',
     independentHelp: 'These privately-owned-vehicle drivers registered themselves on Sunju directly. Hiring one moves them, their login, and their vehicle into your school.',
+    notCheckedYet: 'Sunju is still checking this driver’s documents',
     hire: 'Hire',
     hired: '{{name}} hired',
     hireFailed: 'Could not hire this driver',

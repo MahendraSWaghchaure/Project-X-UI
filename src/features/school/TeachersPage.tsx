@@ -17,6 +17,7 @@ import {
 import { useAuthStore } from '@/lib/authStore';
 import { classroomLabel } from '@/lib/classroom';
 import { backendErrorMessage } from '@/lib/errorMessage';
+import { buildInviteLink } from '@/lib/inviteLink';
 import { formatDateTime, shortTime, useIntlLocale } from '@/lib/format';
 import { toast } from '@/lib/toastStore';
 import { optionalPhoneSchema } from '@/lib/validation';
@@ -44,10 +45,6 @@ const inviteSchema = z.object({
 type InviteValues = z.infer<typeof inviteSchema>;
 // Editing never changes the email, so it is not validated there.
 const editSchema = inviteSchema.extend({ email: z.string() });
-
-function inviteLink(token: string): string {
-  return `${window.location.origin}/accept-invite/${token}`;
-}
 
 function TeacherFormModal({
   open,
@@ -117,7 +114,7 @@ function TeacherFormModal({
       } else {
         toast.success(t('teachers.invited'));
         const token = (result as { inviteToken?: string }).inviteToken;
-        if (token) setCreatedLink(inviteLink(token));
+        if (token) setCreatedLink(buildInviteLink(token));
         else onClose();
       }
     },
@@ -248,7 +245,7 @@ export function TeachersPage() {
     onSuccess: (res, teacher) => {
       void queryClient.invalidateQueries({ queryKey: ['teachers', schoolId] });
       toast.success(t('teachers.resent'));
-      if (res.inviteToken) setResentLink({ name: teacher.name ?? teacher.email, link: inviteLink(res.inviteToken) });
+      if (res.inviteToken) setResentLink({ name: teacher.name ?? teacher.email, link: buildInviteLink(res.inviteToken) });
     },
     onError: (error) => toast.error(backendErrorMessage(error, t('teachers.resendFailed'))),
   });

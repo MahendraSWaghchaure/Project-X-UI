@@ -6,6 +6,8 @@ export const enAttendance = {
     grievances: 'Grievances',
     payments: 'Payments',
     inquiries: 'Inquiries',
+    transportRequests: 'Bus requests',
+    privateDrivers: 'Private drivers',
     vehicles: 'Vehicles',
     drivers: 'Drivers',
     routes: 'Routes',

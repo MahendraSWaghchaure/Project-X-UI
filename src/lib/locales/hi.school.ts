@@ -86,6 +86,7 @@ export const hiSchool: Translations<typeof enSchool> = {
     noneOnRoute: 'इस रूट पर कोई ड्राइवर नहीं लगा है।',
     independentTitle: 'नियुक्ति के लिए उपलब्ध स्वतंत्र ड्राइवर',
     independentHelp: 'इन निजी वाहन वाले ड्राइवरों ने सीधे Sunju पर पंजीकरण किया है। किसी को नियुक्त करने पर वे, उनका लॉगिन और उनका वाहन आपके स्कूल में आ जाते हैं।',
+    notCheckedYet: 'Sunju अभी इस ड्राइवर के दस्तावेज़ जांच रहा है',
     hire: 'नियुक्त करें',
     hired: '{{name}} नियुक्त किए गए',
     hireFailed: 'इस ड्राइवर को नियुक्त नहीं किया जा सका',
