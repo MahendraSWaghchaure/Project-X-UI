@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
@@ -13,9 +12,9 @@ interface LogoProps {
   size?: keyof typeof SIZE_CLASSES;
   className?: string;
   /**
-   * `auto` (default): wordmark follows the theme (dark ink in day, near-white at night).
+   * `auto` (default): wordmark follows the theme (brand blue in day, light blue at night).
    * `light`: always white wordmark - for surfaces that are dark in both themes (sidebar, footer, brand panel).
-   * `onBrand`: white wordmark + white badge, for the red / cobalt brand panel where a coloured badge would vanish.
+   * `onBrand`: white wordmark + white badge, for the blue brand panel where a coloured badge would vanish.
    * `dark` is kept for older call sites and behaves like `auto`.
    */
   tone?: 'auto' | 'light' | 'dark' | 'onBrand';
@@ -23,32 +22,40 @@ interface LogoProps {
   to?: string | null;
 }
 
+/** The logo's own colours. Fixed on purpose: the mark looks the same in the day and night themes. */
+const LOGO_BLUE = '#1e4edb';
+const LOGO_YELLOW = '#ffd700';
+
+const SUN_RAYS = 'M222 80V112M125 119L149 143M320 119L296 143M86 217H118';
+const SUN = 'M159 265A79 79 0 1 1 301 224Q222 243 159 265Z';
+/** Each dash is drawn on its own, so the route keeps the exact rhythm of the approved artwork. */
+const ROUTE_DASHES =
+  'M323 167L334 168M365 171L392 178M414 196Q416 208 399 218M373 232L346 241M316 250L289 258M259 265L232 272M203 279L176 289M148 301L123 314M102 336Q95 348 103 359M126 382L152 391M182 397L210 400M241 403L268 404M300 404L327 403';
+
 /**
- * The mark: a rising sun (accent) over a dashed route that ends in a stop - "Sunju", the journey tracked to a
- * safe arrival. Colours come from the theme tokens, so it re-tints itself in day (red / sunshine) and night
- * (cobalt / lime) without any prop.
+ * The mark: a rising sun over a dashed route that winds down to a stop - "Sunju", the journey tracked to a safe
+ * arrival. Keep it in step with `public/favicon.svg`, which is also the source for the app icons and splash.
  */
 export function BrandMark({ size, inverse }: { size: number; inverse?: boolean }) {
-  const gradientId = useId();
+  const badge = inverse ? '#fff' : LOGO_BLUE;
+  const route = inverse ? LOGO_BLUE : '#fff';
   return (
-    <svg width={size} height={size} viewBox="0 0 44 44" fill="none" className="shrink-0" aria-hidden="true" focusable="false">
-      <rect x="1" y="1" width="42" height="42" rx="13" className={inverse ? 'fill-white' : 'fill-primary'} />
-      <rect x="1" y="1" width="42" height="42" rx="13" fill={`url(#${gradientId})`} />
-      <circle cx="31" cy="14" r="6.2" className="fill-accent" />
-      <path
-        d="M9 32C14 32 17 25.5 23 25.5C29 25.5 31 30 36 30"
-        stroke={inverse ? '#0b1b33' : '#fff'}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeDasharray="0.5 5.6"
-      />
-      <circle cx="9" cy="32" r="2.8" fill={inverse ? '#0b1b33' : '#fff'} />
-      <defs>
-        <linearGradient id={gradientId} x1="4" y1="2" x2="40" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fff" stopOpacity="0.28" />
-          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 500 500"
+      fill="none"
+      strokeWidth="14"
+      strokeLinecap="round"
+      className="shrink-0"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="500" height="500" rx="113" fill={badge} />
+      <path d={SUN_RAYS} stroke={LOGO_YELLOW} />
+      <path d={SUN} fill={LOGO_YELLOW} />
+      <path d={ROUTE_DASHES} stroke={route} />
+      <circle cx="375" cy="400" r="27" fill={route} />
     </svg>
   );
 }
@@ -62,11 +69,11 @@ export function Logo({ size = 'md', className, tone = 'auto', to = '/' }: LogoPr
     <>
       <BrandMark size={icon} inverse={tone === 'onBrand'} />
       <span className="inline-flex flex-col leading-none">
-        <span className={cn('font-display font-extrabold tracking-tight', brand, light ? 'text-white' : 'text-slate-900')}>
+        <span className={cn('font-logo font-bold tracking-tight', brand, light ? 'text-white' : 'text-primary-text')}>
           Sunju
         </span>
         <span
-          className={cn('mt-1 whitespace-nowrap font-semibold uppercase tracking-[0.18em]', tag, light ? 'text-white/70' : 'text-slate-500')}
+          className={cn('mt-1 whitespace-nowrap font-logo font-medium uppercase tracking-[0.18em]', tag, light ? 'text-white/70' : 'text-primary-text')}
         >
           {t('ui.logoTagline')}
         </span>
