@@ -1,10 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="2" y="7" width="28" height="16" rx="4" fill="#2563eb"/>
-  <rect x="5" y="10" width="7" height="6" rx="1" fill="#ffffff"/>
-  <rect x="14" y="10" width="7" height="6" rx="1" fill="#ffffff"/>
-  <rect x="23" y="10" width="4" height="6" rx="1" fill="#ffffff"/>
-  <circle cx="9" cy="24" r="3" fill="#0f172a"/>
-  <circle cx="23" cy="24" r="3" fill="#0f172a"/>
-  <circle cx="9" cy="24" r="1.2" fill="#ffffff"/>
-  <circle cx="23" cy="24" r="1.2" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none" stroke-width="14" stroke-linecap="round">
+  <rect width="500" height="500" rx="113" fill="#1e4edb"/>
+  <path d="M222 80V112M125 119L149 143M320 119L296 143M86 217H118" stroke="#ffd700"/>
+  <path d="M159 265A79 79 0 1 1 301 224Q222 243 159 265Z" fill="#ffd700"/>
+  <path d="M323 167L334 168M365 171L392 178M414 196Q416 208 399 218M373 232L346 241M316 250L289 258M259 265L232 272M203 279L176 289M148 301L123 314M102 336Q95 348 103 359M126 382L152 391M182 397L210 400M241 403L268 404M300 404L327 403" stroke="#fff"/>
+  <circle cx="375" cy="400" r="27" fill="#fff"/>
 </svg>
