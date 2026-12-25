@@ -26,6 +26,7 @@ import { SafeArrivalStepper } from '@/components/arrivals/SafeArrivalStepper';
 import { QrScanner } from '@/components/QrScanner';
 import { SkeletonCards } from '@/components/ui/Skeleton';
 import { LocationSharingStatus } from './LocationSharingStatus';
+import { VehicleCheckPanel } from './VehicleCheckPanel';
 import type { Arrival } from '@/types/attendance';
 import type { ChildTripEvent, ChildTripEventType, Trip, TripManifestEntry, TripStatus } from '@/types/tracking';
 
@@ -114,6 +115,7 @@ function TripCard({ trip, hero }: { trip: Trip; hero: boolean }) {
         <Badge tone={STATUS_TONE[trip.status]}>{t(`driver.tripStatus.${trip.status}`)}</Badge>
       </CardHeader>
       <CardBody className="flex flex-col gap-4">
+        {(trip.status === 'SCHEDULED' || isActive(trip)) && <VehicleCheckPanel tripId={trip.id} />}
         {trip.status === 'SCHEDULED' && (
           <Button variant={hero ? 'accent' : 'primary'} size="lg" className="w-full" isLoading={startMutation.isPending} onClick={() => startMutation.mutate()}>
             {t('driver.startTrip')}

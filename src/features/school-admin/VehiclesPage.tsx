@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
+import { listSchoolVehicleChecks } from '@/lib/api/vehicleChecks';
+import { VehicleCheckChip } from '@/features/driver/VehicleCheckPanel';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
@@ -198,6 +200,12 @@ export function VehiclesPage() {
     queryFn: () => listRoutes(schoolId!),
     enabled: schoolId != null && routeFilter != null,
   });
+  const { data: checks } = useQuery({
+    queryKey: ['vehicle-checks', schoolId],
+    queryFn: () => listSchoolVehicleChecks(schoolId!),
+    enabled: schoolId != null,
+  });
+  const checkByVehicle = new Map(checks?.map((c) => [c.vehicleId, c]));
   const routeVehicleId = routeFilter != null ? routes?.find((r) => r.id === routeFilter)?.vehicleId : undefined;
   const visibleVehicles = routeFilter == null ? vehicles : vehicles?.filter((v) => v.id === routeVehicleId);
 
@@ -219,6 +227,18 @@ export function VehiclesPage() {
       key: 'status',
       header: t('common.status'),
       cell: (v) => <Badge tone={v.status === 'ACTIVE' ? 'success' : 'warning'}>{t(`enums.vehicleStatus.${v.status}`, { defaultValue: v.status })}</Badge>,
+    },
+    {
+      key: 'check',
+      header: t('vehicleCheck.columnToday'),
+      cell: (v) => {
+        const check = checkByVehicle.get(v.id);
+        return (
+          <span title={check?.notes ?? undefined}>
+            <VehicleCheckChip allPassed={check?.allPassed} />
+          </span>
+        );
+      },
     },
     {
       key: 'actions',
