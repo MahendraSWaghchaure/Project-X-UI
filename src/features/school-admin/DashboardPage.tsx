@@ -12,6 +12,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import type { TripStatus } from '@/types/tracking';
+import { listSchoolVehicleChecks } from '@/lib/api/vehicleChecks';
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -88,6 +89,14 @@ export function SchoolAdminDashboardPage() {
     enabled,
   });
 
+  const { data: vehicleChecks } = useQuery({
+    queryKey: ['vehicle-checks', schoolId],
+    queryFn: () => listSchoolVehicleChecks(schoolId!),
+    enabled,
+    refetchInterval: 60000,
+  });
+  const failedChecks = vehicleChecks?.filter((c) => !c.allPassed).length ?? 0;
+
   const delayedTrips = stats?.tripsDelayed ?? 0;
 
   return (
@@ -118,6 +127,14 @@ export function SchoolAdminDashboardPage() {
             </div>
           ))}
         </div>
+      )}
+      {failedChecks > 0 && (
+        <Link
+          to="/school-admin/vehicles"
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 hover:bg-red-100"
+        >
+          {t('vehicleCheck.failedBanner', { count: failedChecks })}
+        </Link>
       )}
       {delayedTrips > 0 && (
         <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
