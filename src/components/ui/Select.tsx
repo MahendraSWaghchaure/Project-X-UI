@@ -302,7 +302,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               }, 0);
               onBlur?.(e);
             }}
-            className={cn(FIELD_CLASSES, 'cursor-pointer appearance-none pr-8', error && FIELD_ERROR_CLASSES, className)}
+            className={cn(FIELD_CLASSES, 'w-full cursor-pointer appearance-none pr-8', error && FIELD_ERROR_CLASSES, className)}
             {...props}
           >
             {children}

@@ -61,7 +61,7 @@ export function SchoolRecordPage() {
             aria-label={t('schoolRecord.child')}
             value={childId ?? ''}
             onChange={(e) => setSelectedId(Number(e.target.value))}
-            className="w-56"
+            className="min-w-[14rem]"
           >
             {children.map((c) => (
               <option key={c.id} value={c.id}>
