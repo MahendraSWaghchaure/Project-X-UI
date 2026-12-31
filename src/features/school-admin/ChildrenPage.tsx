@@ -228,7 +228,7 @@ export function ChildrenPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900">{t('schoolRiders.title')}</h1>
         <Button onClick={() => setShowInviteModal(true)}>+ {t('schoolRiders.inviteParent')}</Button>
       </div>
@@ -276,8 +276,8 @@ export function ChildrenPage() {
                   <EditChildRow schoolId={schoolId!} child={child} onDone={() => setEditingChildId(null)} />
                 </li>
               ) : (
-                <li key={child.id} className="flex items-center justify-between gap-4 py-3">
-                  <div>
+                <li key={child.id} className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                  <div className="min-w-0 break-words">
                     <p className="font-medium text-slate-900">
                       {child.firstName} {child.lastName}
                     </p>
@@ -290,7 +290,7 @@ export function ChildrenPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
                     <Badge tone={child.status === 'ACTIVE' ? 'success' : 'warning'}>{t(`schoolRiders.childStatus.${child.status}`)}</Badge>
                     <span className="text-sm text-slate-500">{child.routeId ? t('driver.route', { id: child.routeId }) : t('schoolRiders.noRoute')}</span>
                     {child.insurancePolicyId ? (
@@ -350,14 +350,14 @@ export function ChildrenPage() {
           {parentsLoading && <SkeletonTable rows={4} columns={2} />}
           <ul className="divide-y divide-slate-100">
             {parents?.map((parent) => (
-              <li key={parent.id} className="flex items-center justify-between gap-4 py-3">
-                <div>
+              <li key={parent.id} className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                <div className="min-w-0 break-words">
                   <p className="font-medium text-slate-900">
                     {parent.firstName || parent.lastName ? `${parent.firstName ?? ''} ${parent.lastName ?? ''}`.trim() : parent.email}
                   </p>
                   <p className="text-sm text-slate-500">{parent.email ?? t('schoolRiders.noEmail')}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
                   <Badge tone={parent.accountStatus === 'ACTIVE' ? 'success' : 'neutral'}>{t(`schoolRiders.accountStatus.${parent.accountStatus}`, { defaultValue: parent.accountStatus })}</Badge>
                   {parent.accountStatus !== 'DISABLED' && (
                     <Button

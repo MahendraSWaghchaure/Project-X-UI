@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { getUserProfileSummary } from '@/lib/api/grievances';
+import { useAuthStore } from '@/lib/authStore';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -20,14 +21,15 @@ function Row({ label, value }: { label: string; value: string | null | undefined
 }
 
 /** Complainant detail behind the grievances table: parent profile + their children, or driver profile. */
-export function ComplainantPage({ backTo }: { backTo: string }) {
+export function ComplainantPage({ mode, backTo }: { mode: 'platform' | 'school'; backTo: string }) {
   const { t } = useTranslation();
   const { userId } = useParams();
   const id = Number(userId);
+  const authSchoolId = useAuthStore((s) => s.schoolId);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['profile-summary', id],
-    queryFn: () => getUserProfileSummary(id),
-    enabled: Number.isFinite(id),
+    queryKey: ['profile-summary', mode, authSchoolId, id],
+    queryFn: () => getUserProfileSummary(id, mode === 'school' ? authSchoolId! : undefined),
+    enabled: Number.isFinite(id) && (mode === 'platform' || authSchoolId != null),
   });
 
   const childColumns: DataColumn<Child>[] = [

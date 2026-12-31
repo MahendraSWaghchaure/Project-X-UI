@@ -206,7 +206,7 @@ export default function App() {
               <Route path="/platform-admin/inquiries" element={<InquiriesPage />} />
               <Route path="/platform-admin/transport-requests" element={<PlatformTransportRequestsPage />} />
               <Route path="/platform-admin/private-drivers" element={<PrivateDriversPage />} />
-              <Route path="/platform-admin/users/:userId" element={<ComplainantPage backTo="/platform-admin/grievances" />} />
+              <Route path="/platform-admin/users/:userId" element={<ComplainantPage mode="platform" backTo="/platform-admin/grievances" />} />
             </Route>
           </Route>
 
@@ -238,7 +238,7 @@ export default function App() {
               <Route path="/school-admin/classrooms/:id" element={<ClassroomDetailPage />} />
               <Route path="/school/arrivals" element={<ArrivalsPage />} />
               <Route path="/school-admin/teachers" element={<TeachersPage />} />
-              <Route path="/school-admin/users/:userId" element={<ComplainantPage backTo="/school-admin/grievances" />} />
+              <Route path="/school-admin/users/:userId" element={<ComplainantPage mode="school" backTo="/school-admin/grievances" />} />
               <Route path="/school-admin/vehicles" element={<VehiclesPage />} />
               <Route path="/school-admin/drivers" element={<DriversPage />} />
               <Route path="/school-admin/routes" element={<SchoolAdminRoutesPage />} />
