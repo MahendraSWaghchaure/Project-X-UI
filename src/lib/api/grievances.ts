@@ -73,7 +73,11 @@ export function updateGrievanceStatus(
     .then(unwrap);
 }
 
-/** Complainant detail: parent profile + their children, or driver profile. */
-export function getUserProfileSummary(userId: number): Promise<UserProfileSummary> {
-  return apiClient.get<ApiResponse<UserProfileSummary>>(`/platform-admin/users/${userId}/profile-summary`).then(unwrap);
+/**
+ * Complainant detail: parent profile + their children, or driver profile. With a `schoolId` it reads
+ * the school-scoped endpoint; without one it reads the platform-admin endpoint (403 for a school admin).
+ */
+export function getUserProfileSummary(userId: number, schoolId?: number): Promise<UserProfileSummary> {
+  const scope = schoolId != null ? `/schools/${schoolId}` : '/platform-admin';
+  return apiClient.get<ApiResponse<UserProfileSummary>>(`${scope}/users/${userId}/profile-summary`).then(unwrap);
 }
